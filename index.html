@@ -11,7 +11,7 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.025em}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.3}
 .app-shell{min-height:100vh;display:flex;flex-direction:column}.app-header{height:74px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 27px;gap:16px;background:#111216}.brand{display:flex;align-items:center;gap:14px;min-width:250px}.brand strong{font-size:13px;display:block;letter-spacing:.035em;font-weight:750}.brand small{display:block;font-size:10px;letter-spacing:.2em;color:#9F9BA9;font-weight:600;margin-top:5px}.brand-beta{color:#5E5F6A}.brand-icon{position:relative;width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center}.orb{display:block;width:23px;height:23px;border:1px solid #CBC0E4;border-radius:50%;background:radial-gradient(circle at 34% 29%,#DCC9F2,#4B3F66 43%,#111217 80%);box-shadow:0 0 14px #c9b5e63a}.orbit{position:absolute;display:block;width:34px;height:13px;border:1px solid #C7E9E4;border-radius:50%;transform:rotate(-24deg);opacity:.7}.header-center{color:#A8A6AF;font-size:12px;letter-spacing:0}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:8px;box-shadow:0 0 8px #B8E8DB55}.header-separator{margin:0 10px;color:#51525D}.header-actions{display:flex;align-items:center;gap:10px}.ghost-link{color:#B4B4BE;text-decoration:none;font-size:12px;margin-right:7px}.ghost-link:hover{color:white}.top-btn{background:#1C1D23;border:1px solid #33343D;border-radius:8px;color:#D9D8DF;padding:10px 15px;font-size:12px}.top-btn:hover{background:#292A33}.top-btn.primary{background:var(--mint);color:#121715;font-weight:750;border-color:var(--mint)}.top-btn.primary:hover{background:#D0F7ED}
 .workspace{display:grid;grid-template-columns:250px minmax(0,1fr) 274px;flex:1;min-height:calc(100vh - 74px)}.scene-sidebar{background:#121318;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.sidebar-heading,.inspector-heading{height:58px;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:#ADABB7;letter-spacing:.17em;font-size:10px;font-weight:750}.tiny-counter{letter-spacing:.06em;color:#5F606C}.scene-list{padding:18px 12px 24px;display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1}.scene-card{width:100%;text-align:left;border:1px solid transparent;border-radius:10px;background:transparent;color:#C4C2CD;display:grid;grid-template-columns:36px 1fr;gap:10px;padding:14px 12px;min-height:70px;transition:.18s background,.18s border-color}.scene-card:hover{background:#202127}.scene-card.active{border-color:#46514C;background:#1F2625;box-shadow:inset 2px 0 var(--mint)}.scene-card .scene-index{font-size:12px;font-weight:650;letter-spacing:.06em;color:#777884;margin-top:2px}.scene-card.active .scene-index{color:var(--mint)}.scene-card .scene-meta{display:flex;flex-direction:column;gap:7px}.scene-card strong{font-size:13px;letter-spacing:-.018em;font-weight:650;color:#E8E7EE;line-height:1.4}.scene-card small{font-size:11px;color:#848592;letter-spacing:0}.sidebar-bottom{border-top:1px solid var(--line);padding:19px 24px 24px;display:flex;flex-direction:column;gap:6px}.sidebar-bottom>span{font-size:10px;color:#7A7B87;letter-spacing:.1em}.sidebar-bottom strong{font-size:12px;color:#BAB8C2;font-weight:550}.sidebar-bottom small{font-size:11px;line-height:1.55;color:#5F606B}
-.studio-main{min-width:0;display:flex;flex-direction:column;background:#101116}.main-toolbar{height:58px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}.scene-identifier{font-size:11px;font-weight:650;letter-spacing:.09em;color:#CDCCD3;display:flex;gap:10px;align-items:center}.small-indicator{background:#B8E8DB;border-radius:2px;width:5px;height:5px}.preview-tools{display:flex;align-items:center;gap:14px}.resolution{font-size:11px;color:#787984;letter-spacing:.02em}.icon-button{display:grid;place-items:center;width:29px;height:29px;font-size:18px;background:none;border:1px solid transparent;color:#A2A3AF;border-radius:5px}.icon-button:hover,.icon-button.active{background:#26272D;color:white}.player-box{margin:0 24px;background:#16171D;border:1px solid #303038;border-radius:10px;overflow:hidden;box-shadow:0 20px 75px #0004}.player-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;isolation:isolate}.player-stage canvas,.player-stage .source-video{width:100%;height:100%;position:absolute;left:0;top:0;display:block}.source-video{z-index:1;object-fit:contain;pointer-events:none;opacity:0;background:#000}.player-stage canvas{z-index:2;pointer-events:none}.guides{display:none;z-index:5;position:absolute;inset:10% 8%;pointer-events:none;border:1px dashed #ffffff33}.guides.show{display:block}.guides span{display:block;position:absolute;background:#ffffff22}.g-v1{width:1px;height:100%;left:33.33%}.g-v2{width:1px;height:100%;left:66.66%}.g-h1{height:1px;width:100%;top:33.33%}.g-h2{height:1px;width:100%;top:66.66%}.preview-tag{pointer-events:none;position:absolute;z-index:6;top:12px;right:14px;border-radius:5px;padding:7px 9px;background:#0009;color:#B2B0B9;font-size:9px;letter-spacing:.09em;font-weight:600}.tag-dot{display:inline-block;width:5px;height:5px;background:var(--mint);border-radius:50%;margin-left:6px}.tap-to-play{position:absolute;pointer-events:none;inset:0;display:grid;place-items:center;z-index:4;color:white;font-size:32px;opacity:0;transition:.22s opacity}.player-stage:hover .tap-to-play{opacity:.4}.player-stage.fullscreen{width:100vw;height:100vh}.player-controls{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:10px 15px;height:56px}.control-group{display:flex;align-items:center;gap:4px}.control-group.control-end{gap:10px}.play-toggle{background:var(--mint);border:0;color:#151917;border-radius:8px;width:37px;height:35px;font-size:14px;font-weight:800}.play-toggle:hover{background:#D6FAF0}.control-icon{background:none;border:0;border-radius:6px;color:#AEAFBA;width:30px;height:30px;font-size:21px}.control-icon:hover{color:white;background:#2D2D35}.timecode{font-size:12px;color:#ECECF1;font-variant-numeric:tabular-nums;letter-spacing:.045em;margin:0 auto}.timecode span{color:#7C7D89}.speed-label{color:#797984;font-size:9px;font-weight:750;letter-spacing:.08em}.control-group select{background:#212128;color:#D8D8E1;border:1px solid #3B3B44;border-radius:5px;font-size:11px;padding:5px 4px}.loop-label{font-size:11px;white-space:nowrap;color:#9B9BA6;display:flex;align-items:center;gap:3px}.loop-label input{accent-color:var(--mint);width:13px;height:13px}
+.studio-main{min-width:0;display:flex;flex-direction:column;background:#101116}.main-toolbar{height:58px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}.scene-identifier{font-size:11px;font-weight:650;letter-spacing:.09em;color:#CDCCD3;display:flex;gap:10px;align-items:center}.small-indicator{background:#B8E8DB;border-radius:2px;width:5px;height:5px}.preview-tools{display:flex;align-items:center;gap:14px}.resolution{font-size:11px;color:#787984;letter-spacing:.02em}.icon-button{display:grid;place-items:center;width:29px;height:29px;font-size:18px;background:none;border:1px solid transparent;color:#A2A3AF;border-radius:5px}.icon-button:hover,.icon-button.active{background:#26272D;color:white}.player-box{margin:0 24px;background:#16171D;border:1px solid #303038;border-radius:10px;overflow:hidden;box-shadow:0 20px 75px #0004}.player-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;isolation:isolate}.player-stage canvas,.player-stage .source-video{width:100%;height:100%;position:absolute;left:0;top:0;display:block}.source-video{z-index:1;object-fit:contain;pointer-events:none;opacity:0;background:#000}.player-stage canvas{z-index:2;pointer-events:none}.guides{display:none;z-index:5;position:absolute;inset:10% 8%;pointer-events:none;border:1px dashed #ffffff33}.guides.show{display:block}.guides span{display:block;position:absolute;background:#ffffff22}.g-v1{width:1px;height:100%;left:33.33%}.g-v2{width:1px;height:100%;left:66.66%}.g-h1{height:1px;width:100%;top:33.33%}.g-h2{height:1px;width:100%;top:66.66%}.preview-tag{pointer-events:none;position:absolute;z-index:6;top:12px;right:14px;border-radius:5px;padding:7px 9px;background:#0009;color:#B2B0B9;font-size:9px;letter-spacing:.09em;font-weight:600}.tag-dot{display:inline-block;width:5px;height:5px;background:var(--mint);border-radius:50%;margin-left:6px}.tap-to-play{position:absolute;pointer-events:none;inset:0;display:grid;place-items:center;z-index:4;color:white;font-size:32px;opacity:0;transition:.22s opacity}.player-stage:hover .tap-to-play{opacity:.4}.player-stage.fullscreen{width:100vw;height:100vh}.player-controls{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:10px 15px;height:56px}.control-group{display:flex;align-items:center;gap:4px}.control-group.control-end{gap:10px}.play-toggle{background:var(--mint);border:0;color:#151917;border-radius:8px;width:37px;height:35px;font-size:14px;font-weight:800}.play-toggle:hover{background:#D6FAF0}.audio-toggle{min-width:88px;width:auto;padding:0 9px;background:#252630;border:1px solid #3F404D;border-radius:7px;color:#CED0DA;font-size:11px;font-weight:650;white-space:nowrap;cursor:pointer}.audio-toggle:hover{border-color:#8C8E99;color:white}.audio-toggle[aria-pressed="true"]{color:var(--mint);border-color:#698E84}.control-icon{background:none;border:0;border-radius:6px;color:#AEAFBA;width:30px;height:30px;font-size:21px}.control-icon:hover{color:white;background:#2D2D35}.timecode{font-size:12px;color:#ECECF1;font-variant-numeric:tabular-nums;letter-spacing:.045em;margin:0 auto}.timecode span{color:#7C7D89}.speed-label{color:#797984;font-size:9px;font-weight:750;letter-spacing:.08em}.control-group select{background:#212128;color:#D8D8E1;border:1px solid #3B3B44;border-radius:5px;font-size:11px;padding:5px 4px}.loop-label{font-size:11px;white-space:nowrap;color:#9B9BA6;display:flex;align-items:center;gap:3px}.loop-label input{accent-color:var(--mint);width:13px;height:13px}
 .timeline-panel{margin:20px 24px 0;border:1px solid var(--line);border-radius:10px;background:#16171C;padding:20px 17px 14px}.timeline-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}.timeline-heading>div:first-child{display:flex;align-items:baseline;gap:12px}.timeline-heading strong{font-size:13px;font-weight:700}.timeline-heading span{font-size:10px;color:#777A86}.timeline-shortcuts{font-size:10px;color:#777A86}.timeline-shortcuts span{margin:0 5px}.timeline{height:66px;position:relative;user-select:none}.timeline-segments{display:flex;gap:3px;height:100%}.timeline-segment{position:relative;min-width:0;height:100%;padding:14px 8px;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;border:1px solid #343740;border-radius:4px;color:#A1A1AD;overflow:hidden;background:#25262D;transition:.16s background}.timeline-segment:hover{background:#363943}.timeline-segment[data-media="video"]{background:#25242E;border-color:#46404F}.timeline-segment[data-media="video"]::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent,#b49bd019,transparent)}.timeline-segment.active{background:#29413D;border-color:#6FA698;color:#E8FFFA}.timeline-segment .seg-name{font-size:10px;font-weight:750;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:.01em}.timeline-segment .seg-time{font-size:9px;color:#858896}.timeline-needle{pointer-events:none;position:absolute;z-index:4;top:-12px;bottom:-6px;left:0;border-left:2px solid #E6F8F2;filter:drop-shadow(0 0 3px #D5FFF0);transform:translateX(-1px)}.needle-head{position:absolute;top:0;left:-5px;width:9px;height:9px;background:#E6F8F2;transform:rotate(45deg);border-radius:1px}.timeline-scrub{position:absolute;z-index:5;left:0;top:0;width:100%;height:100%;opacity:0;cursor:crosshair;margin:0}.timeline-ticks{margin-top:13px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.04em;color:#63646F;font-variant-numeric:tabular-nums}.studio-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;margin:14px 24px 0;padding-bottom:28px;font-size:10px;color:#777984}.studio-footer .muted-dot{width:6px;height:6px;background:#555D64;box-shadow:none;margin-right:4px}.footer-link{border:0;background:none;color:#AAA8B4;font-size:10px;text-decoration:underline;text-underline-offset:3px}.footer-link:hover{color:white}
 .inspector{border-left:1px solid var(--line);background:#131419}.inspector-heading{padding:0 22px}.inspector-icon{font-size:20px;color:#72737D;letter-spacing:0}.inspector-inner{padding:4px 21px 30px;overflow:auto;max-height:calc(100vh - 140px)}.inspector-section{border-bottom:1px solid var(--line);padding:21px 0 23px}.inspector-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:750;color:var(--mint);display:flex;justify-content:space-between}.inspector-eyebrow span{color:#757785}.inspector-section h2{font-size:21px;line-height:1.35;letter-spacing:-.04em;margin:13px 0 6px;font-weight:700}.inspector-section p{color:#858792;font-size:11px;line-height:1.75;margin:0}.field-head{font-size:10px;color:#A9A8B2;font-weight:750;letter-spacing:.15em;display:flex;justify-content:space-between;margin-bottom:18px}.field-head span{color:#63656F;font-size:10px;letter-spacing:0;font-weight:500}.field{display:block;margin-bottom:16px}.field>span{display:block;font-size:11px;color:#9B9BA5;margin-bottom:8px}.field input,.field textarea{width:100%;resize:vertical;background:#1C1D23;color:#EDECF0;border:1px solid #33343E;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;outline:none}.field input:focus,.field textarea:focus{border-color:#709C90}.field textarea{min-height:58px}.range-field{display:block;margin:17px 0}.range-field>div{display:flex;justify-content:space-between;font-size:11px;color:#A5A5AF;margin-bottom:10px}.range-field output{font-variant-numeric:tabular-nums;color:#DADCE2}.range-field input{width:100%;accent-color:var(--mint)}.swatch-picker{display:flex;align-items:center;gap:13px}.swatch-picker button{width:27px;height:27px;border-radius:50%;border:3px solid #17171D;background:var(--swatch);box-shadow:0 0 0 1px #555662}.swatch-picker button.selected{box-shadow:0 0 0 2px white}.inspector-tip{margin-top:23px;padding:17px 16px;background:#1B1C23;border:1px solid #2D2E37;border-radius:9px}.inspector-tip strong{font-size:11px;color:#B8E8DB;letter-spacing:.04em}.inspector-tip p{font-size:11px;line-height:1.8;color:#95949E;margin:10px 0 0}.inspector-tip b{color:#D8D6DF;font-weight:600}
 #toast{position:fixed;right:25px;bottom:20px;background:#273C37;color:#E9FFF5;box-shadow:0 10px 25px #0008;border:1px solid #58786B;border-radius:10px;padding:12px 18px;font-size:12px;opacity:0;transform:translateY(15px);pointer-events:none;transition:.2s opacity,.2s transform;z-index:40}#toast.show{opacity:1;transform:translateY(0)}
@@ -61,7 +61,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V27<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V28<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -72,7 +72,7 @@
             <button id="stepForward" class="control-icon" title="다음 장면">›</button>
           </div>
           <div class="timecode" id="timecode">00:00.0 <span>/ 00:47.5</span></div>
-          <div class="control-group control-end"><label class="speed-label" for="playbackSpeed">SPEED</label><select id="playbackSpeed" title="재생 속도"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><label class="loop-label"><input id="loopEnabled" type="checkbox"> 반복</label></div>
+          <div class="control-group control-end"><button id="audioToggle" class="audio-toggle" type="button" aria-pressed="false" aria-label="배경 음악 켜기" title="오리지널 앰비언트 사운드 켜기 / 끄기">♪ 소리 켜기</button><label class="speed-label" for="playbackSpeed">SPEED</label><select id="playbackSpeed" title="재생 속도"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><label class="loop-label"><input id="loopEnabled" type="checkbox"> 반복</label></div>
         </div>
       </div>
       <section class="timeline-panel" aria-label="영상 타임라인">
@@ -565,10 +565,91 @@ function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=star
   videoSync(age,isAge,age.dataset.studioClip==='true'?local:local*(8/sc.duration),age.dataset.studioClip==='true'?speed:speed*8/sc.duration);
   videoSync(searchMovie,isSearch,searchMovie.dataset.studioClip==='true'?local:Math.max(0,local*8/sc.duration),searchMovie.dataset.studioClip==='true'?speed:speed*8/sc.duration);
   searchPoster.style.opacity=(isSearch&&searchMovie.dataset.studioClip!=='true')?String(Math.max(0,1-appear(local,.1,.8))):'0';if(currentIndex!==idx){currentIndex=idx;updateSceneUI(idx,false)}let pr=duration>0?at/duration:0;$('timelineNeedle').style.left=(pr*100)+'%';$('scrub').value=at;$('timecode').innerHTML=formatted(at)+' <span>/ '+formatted(duration)+'</span>'}
-function play(){if(time>=duration-.01)time=0;playing=true;lastFrame=0;$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
-function pause(){playing=false;lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
-function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();if(playing)requestAnimationFrame(loopFrame)}
-function seek(to){time=clamp(to,0,duration);needsSync=true;render()}
+
+// Original, low-volume generative ambient soundtrack (no licensed recordings).
+// Web Audio is unlocked only by an explicit click on the sound toggle.
+let sjAudioCtx=null,sjAudioOut=null,sjAudioEnabled=false;
+let sjLastBeat=-1,sjLastScene=-1,sjGapCuePlayed=false;
+function sjCreateAudio(){
+  if(sjAudioCtx)return true;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return false;
+  sjAudioCtx=new AudioEngine();
+  sjAudioOut=sjAudioCtx.createGain();
+  sjAudioOut.gain.value=0;
+  sjAudioOut.connect(sjAudioCtx.destination);
+  return true;
+}
+function sjAudioFade(target){
+  if(!sjAudioCtx||!sjAudioOut)return;
+  const t=sjAudioCtx.currentTime;
+  sjAudioOut.gain.cancelScheduledValues(t);
+  sjAudioOut.gain.setTargetAtTime(target,t,.065);
+}
+function sjAudioNote(freq,length=.9,level=.09,kind='sine',delay=0){
+  if(!sjAudioEnabled||!playing||!sjAudioCtx||sjAudioCtx.state!=='running')return;
+  const start=sjAudioCtx.currentTime+Math.max(0,delay);
+  const osc=sjAudioCtx.createOscillator(),filter=sjAudioCtx.createBiquadFilter(),envelope=sjAudioCtx.createGain();
+  osc.type=kind;
+  osc.frequency.setValueAtTime(freq,start);
+  filter.type='lowpass';filter.frequency.value=920;
+  envelope.gain.setValueAtTime(.00001,start);
+  envelope.gain.exponentialRampToValueAtTime(level,start+.18);
+  envelope.gain.exponentialRampToValueAtTime(.00001,start+length);
+  osc.connect(filter);filter.connect(envelope);envelope.connect(sjAudioOut);
+  osc.start(start);osc.stop(start+length+.04);
+}
+function sjAudioTick(){
+  if(!sjAudioEnabled||!playing||!sjAudioCtx||sjAudioCtx.state!=='running')return;
+  // Soft, repeating pentatonic phrases follow playback progress, not wall-clock timers.
+  const beat=Math.floor(time/2.1);
+  if(beat!==sjLastBeat){
+    sjLastBeat=beat;
+    const notes=[174.61,196,233.08,261.63,220,196,174.61,146.83];
+    const note=notes[((beat%notes.length)+notes.length)%notes.length];
+    sjAudioNote(note,2.25,.12,'sine');
+    sjAudioNote(note/2,2.50,.045,'sine',.07);
+  }
+  const scene=whichScene(time);
+  if(scene!==sjLastScene){
+    sjLastScene=scene;
+    if(scene>0) sjAudioNote([261.63,293.66,329.63,349.23,392,349.23,329.63,293.66,261.63,233.08][scene]||261.63,1.05,.09,'sine');
+  }
+  // The two time-gap dots split apart in scene 03 around local 1.42s.
+  if(scene===2&&!sjGapCuePlayed&&time>=sceneStart(2)+1.47){
+    sjGapCuePlayed=true;
+    sjAudioNote(523.25,.86,.11,'sine');
+    sjAudioNote(659.25,1.15,.07,'sine',.2);
+  }
+  if(scene!==2)sjGapCuePlayed=false;
+}
+function sjResetAudioMarkers(){sjLastBeat=-1;sjLastScene=-1;sjGapCuePlayed=false;}
+function sjBindAudio(){
+  const btn=$('audioToggle');
+  if(!btn)return;
+  btn.addEventListener('click',async()=>{
+    if(!sjAudioEnabled){
+      try{
+        if(!sjCreateAudio())throw new Error('AudioContext unavailable');
+        await sjAudioCtx.resume();
+        sjAudioEnabled=true;
+        sjResetAudioMarkers();
+        if(playing){sjAudioFade(.34);sjAudioTick();}
+      }catch(err){btn.textContent='소리 사용 불가';btn.title=String(err);return;}
+    }else{
+      sjAudioEnabled=false;
+      sjAudioFade(0);
+    }
+    btn.setAttribute('aria-pressed',String(sjAudioEnabled));
+    btn.setAttribute('aria-label',sjAudioEnabled?'배경 음악 끄기':'배경 음악 켜기');
+    btn.textContent=sjAudioEnabled?'♪ 소리 끄기':'♪ 소리 켜기';
+  });
+}
+
+function play(){if(time>=duration-.01)time=0;playing=true;sjResetAudioMarkers();if(sjAudioEnabled){sjAudioCtx?.resume().then(()=>{sjAudioFade(.34);sjAudioTick()}).catch(()=>{});}lastFrame=0;$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
+function pause(){playing=false;sjAudioFade(0);lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
+function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();sjAudioTick();if(playing)requestAnimationFrame(loopFrame)}
+function seek(to){time=clamp(to,0,duration);needsSync=true;sjResetAudioMarkers();render()}
 function sceneStart(i){return starts()[clamp(i,0,project.scenes.length-1)]}
 function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true);if(i===0||i===2)play()});parent.append(card)})}
 function buildTimeline(){const bar=$('timelineSegments');bar.innerHTML='';project.scenes.forEach((sc,i)=>{const part=document.createElement('div');part.className='timeline-segment';part.dataset.index=i;part.dataset.media=(i===4||i===5)?'video':'canvas';part.style.flex=`${sc.duration} 1 0`;part.innerHTML=`<span class="seg-name">${sc.id} · ${escapeHTML(sc.short)}</span><span class="seg-time">${sc.duration.toFixed(1)}s</span>`;bar.append(part)});duration=totalDuration();$('scrub').max=duration;$('headerDuration').textContent=duration.toFixed(1)+'s';$('timelineTicks').innerHTML=`<span>00:00</span><span>${formatted(duration)}</span>`}
@@ -697,7 +778,7 @@ function init(){
       if(!playing&&whichScene(time)===6)render();
     })
     .catch(error=>console.warn('Scene 08 using built-in video fallback:',error));
-  buildSceneList();buildTimeline();bindEditor();bindPlayer();bindStorage();bindScene8VideoPicker();seek(0);
+  buildSceneList();buildTimeline();bindEditor();bindPlayer();sjBindAudio();bindStorage();bindScene8VideoPicker();seek(0);
   restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error)).finally(()=>loadUploadedSceneVideos());updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};requestAnimationFrame(()=>play());}
 try { init(); document.documentElement.classList.add('motion-ready'); } catch (error) { console.error('Motion Studio startup error:', error); const notice=document.getElementById('startupNotice'); if(notice){notice.hidden=false; notice.textContent='미리보기를 불러오지 못했습니다. 새로고침하거나 오류 정보를 공유해 주세요.';} }
 </script>
