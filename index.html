@@ -61,7 +61,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V25<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V26<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -312,7 +312,7 @@ function draw2(l,d,s){
   const p=l*(4/d);
   drawBg(3);
 
-  // Keep the existing left-to-right aircraft motion. It fully exits the canvas.
+  // Keep the previously requested aircraft fly-through (fully exits right).
   const h=project.planeCurve/100;
   const p0=[-165,612],p1=[280,500-190*(h-1)],p2=[845,110-180*(h-1)],p3=[1490,210];
   const flightU=clamp((p-.18)/3.20);
@@ -330,91 +330,50 @@ function draw2(l,d,s){
   if(lines.length>1)reveal(lines.slice(1).join(' '),640,318,90,850,project.accent,p,.75,.9);
   tx(s.subtitle,640,391,21,500,C.muted,{alpha:appear(p,1.6,.6),align:'center'});
 
-  // SHIFTING TIMELINE
-  // Two identical sleep durations; the weekend interval moves right.
-  // The distance between the two midpoint markers visually explains social jetlag.
-  const weekdayY=478,weekendY=590,barH=15;
-  const trackX=342,trackW=704;
-  const weekdayX=411,weekendX=546,sleepW=390;
-  const weekdayMid=weekdayX+sleepW/2;
-  const weekendMid=weekendX+sleepW/2;
-  const trackAlpha=appear(p,.34,.48);
-  const wdIn=easeOut((p-.38)/.75);
-  const weIn=easeOut((p-1.05)/.68);
-  const dotIn=appear(p,1.78,.32);
-  const connectorIn=appear(p,2.28,.48);
-  const labelIn=appear(p,2.88,.42);
+  // TIME GAP: two overlapping dots share a single timeline at first.
+  // Both shift apart symmetrically, illustrating a gap without inventing hours.
+  const axisY=525,axisL=278,axisR=1002,center=640;
+  const axisIn=appear(p,.3,.5);
+  line(axisL,axisY,axisR,axisY,'#42434E',2,axisIn);
 
-  // Subtle tracks and time ticks provide structure without suggesting measured hours.
-  ctx.save();
-  ctx.globalAlpha=trackAlpha;
-  rect(trackX,weekdayY,trackW,barH,'#292B34',trackAlpha,7);
-  rect(trackX,weekendY,trackW,barH,'#292B34',trackAlpha,7);
-  for(let i=0;i<=8;i++){
-    const px=trackX+i*trackW/8;
-    line(px,weekdayY-9,px,weekdayY-5,'#50515D',1,.52*trackAlpha);
-    line(px,weekendY+barH+5,px,weekendY+barH+9,'#50515D',1,.52*trackAlpha);
-  }
-  ctx.restore();
+  const dotsIn=appear(p,.64,.35);
+  const separation=easeInOut((p-1.42)/1.16);
+  const shift=169*separation;
+  const weekdayX=center-shift,weekendX=center+shift;
+  const radius=19;
 
-  tx('평일',267,weekdayY+13,22,650,C.muted,{alpha:trackAlpha,align:'right'});
-  tx('주말',267,weekendY+13,22,650,C.muted,{alpha:appear(p,1.02,.44),align:'right'});
-
-  // Weekday strip reveals first. The weekend strip starts in the same
-  // horizontal position, then slides right to expose the time shift.
-  ctx.save();
-  ctx.globalAlpha=wdIn;
-  rect(weekdayX,weekdayY,sleepW*wdIn,barH,project.accent,wdIn,7);
-  ctx.restore();
-  const weekendSlide=easeInOut((p-1.13)/.65);
-  const weX=weekdayX+(weekendX-weekdayX)*weekendSlide;
-  ctx.save();
-  ctx.globalAlpha=weIn;
-  rect(weX,weekendY,sleepW,barH,'#EEEAF1',weIn,7);
-  ctx.restore();
-
-  // Fixed midpoint circles appear after each interval has settled.
-  if(dotIn>.001){
+  // Start from the same dot. Mint is layered above pink until they separate.
+  function timeDot(x,color,alpha){
     ctx.save();
-    ctx.globalAlpha=dotIn;
-    const circles=[
-      {x:weekdayMid,y:weekdayY+barH/2,color:'#0C1715'},
-      {x:weekendMid,y:weekendY+barH/2,color:'#14121A'}
-    ];
-    for(const c of circles){
-      ctx.beginPath();ctx.arc(c.x,c.y,7.7,0,Math.PI*2);
-      ctx.fillStyle=c.color;ctx.fill();
-      ctx.beginPath();ctx.arc(c.x,c.y,3.5,0,Math.PI*2);
-      ctx.fillStyle='#F9FAFC';ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // Dashed midpoint projection lines and the measured-looking *gap*
-  // (no numeric hours are claimed).
-  if(connectorIn>.001){
-    ctx.save();
-    ctx.globalAlpha=connectorIn;
-    ctx.strokeStyle='#A7A4B3';ctx.lineWidth=1.5;
-    ctx.setLineDash([5,7]);
+    ctx.globalAlpha=alpha;
     ctx.beginPath();
-    ctx.moveTo(weekdayMid,weekdayY+barH+9);
-    ctx.lineTo(weekdayMid,540);
-    ctx.moveTo(weekendMid,540);
-    ctx.lineTo(weekendMid,weekendY-9);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // Animated connecting arrow points from weekday midpoint to weekend.
-    const gapProgress=easeOut((p-2.28)/.48);
-    const xEnd=weekdayMid+(weekendMid-weekdayMid)*gapProgress;
-    line(weekdayMid,540,xEnd,540,project.accent,2.4,connectorIn);
-    if(gapProgress>.92){
-      line(weekendMid-9,535,weekendMid,540,project.accent,2,connectorIn);
-      line(weekendMid-9,545,weekendMid,540,project.accent,2,connectorIn);
-    }
+    ctx.arc(x,axisY,radius,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
     ctx.restore();
   }
-  tx('SOCIAL JETLAG',855,550,20,800,project.accent,{alpha:labelIn,align:'center'});
+  timeDot(weekendX,'#E7AFD0',dotsIn);
+  timeDot(weekdayX,project.accent,dotsIn);
+
+  // A white dashed gap appears only once both circles start moving apart.
+  const gapAlpha=appear(p,1.9,.55)*separation;
+  if(gapAlpha>.001 && weekendX-weekdayX>radius*2+5){
+    const left=weekdayX+radius+3,right=weekendX-radius-3;
+    ctx.save();
+    ctx.strokeStyle='#F3EFF5';
+    ctx.globalAlpha=gapAlpha;
+    ctx.lineWidth=3.5;
+    ctx.setLineDash([10,9]);
+    ctx.beginPath();ctx.moveTo(left,axisY);ctx.lineTo(right,axisY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Labels travel with their corresponding dots.
+  const labelAlpha=appear(p,1.72,.55);
+  tx('평일',weekdayX,axisY-52,24,700,project.accent,{alpha:labelAlpha,align:'center'});
+  tx('주말',weekendX,axisY-52,24,700,'#E7AFD0',{alpha:labelAlpha,align:'center'});
+  tx('SOCIAL JETLAG',640,axisY+87,27,650,C.white,{alpha:appear(p,2.72,.55),align:'center'});
 }
 
 // Scene 04 top-view mosaic: staggered, deterministic pixel reveals from opposite corners.
