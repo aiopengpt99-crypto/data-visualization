@@ -65,9 +65,20 @@ function multiline(text,x,y,size=32,weight=700,color=C.white,opt={}){
 function line(x1,y1,x2,y2,color='#5B5B68',w=1,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
 function ellipse(x,y,r,color,w=1,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.restore()}
 function rect(x,y,w,h,color,alpha=1,r=0){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.restore()}
-function reveal(text,x,y,size,weight,color,p,start,d=.55,dir=0){const a=appear(p,start,d);if(a<=0)return;ctx.save();ctx.globalAlpha=a;multiline(text,x+dir*(1-a)*48,y+(1-a)*size*.48,size,weight,color);ctx.restore()}
+function reveal(text,x,y,size,weight,color,p,start,d=.55,dir=0){
+  const a=appear(p,start,d);if(a<=0)return;
+  ctx.save();ctx.globalAlpha=a;
+  multiline(text,x+dir*(1-a)*48,y+(1-a)*size*.48,size,weight,color,{align:'center'});
+  ctx.restore();
+}
+
 function drawBg(sceneNumber=0){ctx.save();let grad=ctx.createRadialGradient(750,350,80,640,360,950);grad.addColorStop(0,'#13111B');grad.addColorStop(.46,'#08080E');grad.addColorStop(1,C.bg);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.restore()}
-function frameMarks(num){line(70,54,1210,54,'#2A2934',1,.64);tx('SLEEP  /  ATLAS',72,37,12,600,C.muted);tx('SOCIAL JETLAG  /  MOTION FILM',942,37,10,500,C.soft);line(70,653,1210,653,'#2B2932',1,.6);tx('DATA VISUALIZATION  /  2024',72,683,11,500,C.soft);tx(String(num).padStart(2,'0')+'  /  10',1117,684,12,600,C.muted)}
+function frameMarks(num){
+  // Minimal centered film metadata; no horizontal decorative rules.
+  tx('SLEEP  /  ATLAS',640,42,12,600,C.muted,{align:'center'});
+  if(num!==8)tx('DATA VISUALIZATION  /  2024    ·    '+String(num).padStart(2,'0')+' / 10',640,687,11,500,C.soft,{align:'center'});
+}
+
 function cubic(p0,p1,p2,p3,t){let s=1-t;return [s*s*s*p0[0]+3*s*s*t*p1[0]+3*s*t*t*p2[0]+t*t*t*p3[0],s*s*s*p0[1]+3*s*s*t*p1[1]+3*s*t*t*p2[1]+t*t*t*p3[1]]}
 function deriv(p0,p1,p2,p3,t){let s=1-t;return [3*s*s*(p1[0]-p0[0])+6*s*t*(p2[0]-p1[0])+3*t*t*(p3[0]-p2[0]),3*s*s*(p1[1]-p0[1])+6*s*t*(p2[1]-p1[1])+3*t*t*(p3[1]-p2[1])]}
 function aircraft(x,y,angle,s=1,a=1){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.fillStyle='#F7F6FA';ctx.shadowColor='#C2B6D3';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(31,0);ctx.lineTo(2,-4);ctx.lineTo(-18,-23);ctx.lineTo(-25,-23);ctx.lineTo(-12,-3);ctx.lineTo(-37,-9);ctx.lineTo(-40,-3);ctx.lineTo(-15,5);ctx.lineTo(-23,17);ctx.lineTo(-16,17);ctx.lineTo(2,6);ctx.closePath();ctx.fill();ctx.restore()}
@@ -90,16 +101,154 @@ function draw0(l,d,s){
   tx(title,640,366+(1-titleReveal)*27,fittedSize,800,C.white,{alpha:titleReveal,align:'center'});
   tx(s.subtitle,640,449+(1-subReveal)*14,27,400,C.muted,{alpha:subReveal,align:'center'});
 }
-function draw1(l,d,s){const p=l*(3/d);drawBg(2);frameMarks(2);tx(s.eyebrow,92,172,14,600,C.muted,{alpha:appear(p,.4,.35)});let [a,b]=String(s.title).split('\n');reveal(a||'',91,284,62,700,C.white,p,.35,.55);reveal(b||'',89,451,148,800,project.accent,p,.83,.65);line(94,498,94+appear(p,1.35,.65)*425,498,C.pink,2.5,.92);let alpha=appear(p,1.4,.6);tx(s.subtitle,834,555,24,500,C.muted,{alpha,maxWidth:375})}
-function draw2(l,d,s){const p=l*(4/d);drawBg(3);frameMarks(3);tx(s.eyebrow,92,161,13,550,C.muted,{alpha:appear(p,.2,.5)});const lines=String(s.title).split('\n');reveal(lines[0]||'',89,233,61,750,C.white,p,.2,.7);reveal(lines[1]||'',90,356,99,850,project.accent,p,.75,.9);tx(s.subtitle,96,484,20,500,C.muted,{alpha:appear(p,1.6,.6)});const a=appear(p,1.65,.6);line(320,541,1052,541,'#343640',11,a);line(320,607,1052,607,'#343640',11,a);tx('평일',119,548,20,500,C.muted,{alpha:a});tx('주말',119,614,20,500,C.muted,{alpha:a});line(370,541,772,541,C.mint,13,a);let dx=94*easeInOut((p-1.96)/1.2);line(370+dx,607,772+dx,607,'#F4F0F5',13,a);const h=project.planeCurve/100;let p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];let u=easeInOut((p-.40)/3.25);planePath(u,p0,p1,p2,p3,'#B7B1C8',.67);let xy=cubic(p0,p1,p2,p3,u), dv=deriv(p0,p1,p2,p3,u);aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.9,Math.min(1,appear(p,.15,.4)));ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35))}
-function draw3(l,d,s){const p=l*(4/d);drawBg(4);frameMarks(4);tx(s.eyebrow,100,180,15,600,C.muted,{alpha:appear(p,.35,.5)});const count=Math.round(48621*easeOut((p-.45)/1.6));const final=(s.title||'48,621').replace(/[^0-9]/g,'');const display=final==='48621'?count.toLocaleString('en-US'):s.title;tx(display,90,422,184,800,C.white,{alpha:appear(p,.25,.6)});tx(s.subtitle,103,513,54,700,project.accent,{alpha:appear(p,1.55,.5)});tx('통계청 생활시간조사 2024',100,595,21,450,C.muted,{alpha:appear(p,2,.5)});let q=appear(p,2.15,1.3);for(let i=0;i<67;i++){const theta=i*2.39996,r=Math.sqrt(i/67)*157;const x=1020+Math.cos(theta)*r*q,y=366+Math.sin(theta)*r*q;rect(x,y,2.5,2.5,i%3===0?C.pink:i%3===1?C.mint:C.lav,.5*q,1)} }
-function draw4(l,d,s){const p=l*(7.5/d);/* Film is visible below the transparent canvas. */ctx.clearRect(0,0,W,H);const titleAlpha=span(p,.2,7.2,.6);tx(s.eyebrow,88,93,13,600,C.muted,{alpha:titleAlpha});multiline(s.title,87,167,61,780,C.white,{alpha:titleAlpha,shadow:true});tx(s.subtitle,91,324,20,450,C.muted,{alpha:span(p,.65,5.7,.6)});let u=easeInOut((p-.2)/1.75);let p0=[90,610],p1=[285,520],p2=[530,180],p3=[640,360];if(p<2.25){planePath(u,p0,p1,p2,p3,'#CBC5D1',.65);let xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.72,1)}const progress=easeInOut((p-1.8)/project.portalTime);ellipse(640,360,12+progress*466,project.accent,1.2,(1-progress)*.9);ctx.save();ctx.globalAlpha=(1-progress)*.62;ellipse(640,360,20+progress*468,C.lav,1,.8);ctx.restore()}
-function draw5(l,d,s){const p=l*(8/d);ctx.clearRect(0,0,W,H);ctx.save();ctx.fillStyle='#0000009C';ctx.fillRect(0,0,W,145);ctx.restore();tx(s.eyebrow,77,62,13,600,C.muted,{alpha:appear(p,.05,.5)});tx(s.subtitle||s.title,78,111,43,750,C.white,{alpha:appear(p,.26,.65)});const idx=Math.min(2,Math.floor(p/2.6));const ages=['10대','20대','30대'];const wp=appear(p,.6,.6);rect(71,596,265,54,'#0D0E12',.9,3);tx(`${ages[idx]}   /   SLEEP TERRAIN`,91,631,21,650,idx===0?C.lav:idx===1?C.pink:C.mint,{alpha:wp});for(let i=0;i<3;i++)rect(78+i*89,661,70,3,i===idx?project.accent:'#404049',.9)}
+function draw1(l,d,s){
+  const p=l*(3/d);drawBg(2);frameMarks(2);
+  tx(s.eyebrow,640,163,14,600,C.muted,{alpha:appear(p,.4,.35),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,296,64,700,C.white,p,.35,.55);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,444,126,800,project.accent,p,.83,.65);
+  tx(s.subtitle,640,535,24,500,C.muted,{alpha:appear(p,1.4,.6),align:'center',maxWidth:1140});
+}
+
+function draw2(l,d,s){
+  const p=l*(4/d);drawBg(3);frameMarks(3);
+  tx(s.eyebrow,640,114,13,550,C.muted,{alpha:appear(p,.2,.5),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,205,60,750,C.white,p,.2,.7);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,318,90,850,project.accent,p,.75,.9);
+  tx(s.subtitle,640,391,21,500,C.muted,{alpha:appear(p,1.6,.6),align:'center'});
+  const a=appear(p,1.65,.6);
+  line(430,518,990,518,'#343640',11,a);line(430,588,990,588,'#343640',11,a);
+  tx('평일',342,526,20,500,C.muted,{alpha:a,align:'center'});
+  tx('주말',342,596,20,500,C.muted,{alpha:a,align:'center'});
+  line(460,518,796,518,C.mint,13,a);
+  const dx=94*easeInOut((p-1.96)/1.2);line(460+dx,588,796+dx,588,'#F4F0F5',13,a);
+  const h=project.planeCurve/100;
+  const p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];
+  const u=easeInOut((p-.40)/3.25);planePath(u,p0,p1,p2,p3,'#B7B1C8',.67);
+  const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+  aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.9,Math.min(1,appear(p,.15,.4)));
+  ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35));
+}
+
+function draw3(l,d,s){
+  const p=l*(4/d);drawBg(4);frameMarks(4);
+  tx(s.eyebrow,640,167,15,600,C.muted,{alpha:appear(p,.35,.5),align:'center'});
+  const count=Math.round(48621*easeOut((p-.45)/1.6));
+  const final=(s.title||'48,621').replace(/[^0-9]/g,'');
+  const display=final==='48621'?count.toLocaleString('en-US'):s.title;
+  tx(display,640,393,174,800,C.white,{alpha:appear(p,.25,.6),align:'center',maxWidth:1080});
+  tx(s.subtitle,640,479,54,700,project.accent,{alpha:appear(p,1.55,.5),align:'center'});
+  tx('통계청 생활시간조사 2024',640,564,21,450,C.muted,{alpha:appear(p,2,.5),align:'center'});
+  const q=appear(p,2.15,1.3);
+  for(let i=0;i<67;i++){
+    const theta=i*2.39996,r=Math.sqrt(i/67)*130;
+    const x=1090+Math.cos(theta)*r*q,y=357+Math.sin(theta)*r*q;
+    rect(x,y,2.5,2.5,i%3===0?C.pink:i%3===1?C.mint:C.lav,.5*q,1);
+  }
+}
+
+function draw4(l,d,s){
+  const p=l*(7.5/d);
+  // Keep the film visible below the transparent canvas.
+  ctx.clearRect(0,0,W,H);
+  const titleAlpha=span(p,.2,7.2,.6);
+  tx(s.eyebrow,640,100,13,600,C.muted,{alpha:titleAlpha,align:'center'});
+  multiline(s.title,640,173,59,780,C.white,{alpha:titleAlpha,shadow:true,align:'center',lineHeight:72});
+  tx(s.subtitle,640,296,20,450,C.muted,{alpha:span(p,.65,5.7,.6),align:'center'});
+  const u=easeInOut((p-.2)/1.75);
+  const p0=[90,610],p1=[285,520],p2=[530,180],p3=[640,360];
+  if(p<2.25){
+    planePath(u,p0,p1,p2,p3,'#CBC5D1',.65);
+    const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+    aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.72,1);
+  }
+  const progress=easeInOut((p-1.8)/project.portalTime);
+  ellipse(640,360,12+progress*466,project.accent,1.2,(1-progress)*.9);
+  ctx.save();ctx.globalAlpha=(1-progress)*.62;
+  ellipse(640,360,20+progress*468,C.lav,1,.8);ctx.restore();
+}
+
+function draw5(l,d,s){
+  const p=l*(8/d);ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.fillStyle='#000000B8';ctx.fillRect(0,0,W,158);ctx.restore();
+  tx(s.eyebrow,640,51,13,600,C.muted,{alpha:appear(p,.05,.5),align:'center'});
+  tx(s.title,640,108,41,750,C.white,{alpha:appear(p,.26,.65),align:'center'});
+  tx(s.subtitle,640,142,18,450,C.muted,{alpha:appear(p,.48,.65),align:'center'});
+  const idx=Math.min(2,Math.floor(p/2.6));
+  const ages=['10대','20대','30대'],wp=appear(p,.6,.6);
+  rect(504,591,272,59,'#0D0E12',.9,5);
+  tx(ages[idx]+'   /   SLEEP TERRAIN',640,629,21,650,idx===0?C.lav:idx===1?C.pink:C.mint,{alpha:wp,align:'center'});
+  for(let i=0;i<3;i++)rect(508+i*89,661,70,3,i===idx?project.accent:'#404049',.9);
+}
+
 function arc(x,y,r,start,angle,color,width,alpha=1){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,start,start+angle);ctx.stroke();ctx.restore()}
-function draw6(l,d,s){const p=l*(4.5/d);drawBg(7);frameMarks(7);tx(s.eyebrow,91,150,13,600,C.muted);multiline(s.title,89,230,56,780,C.white,{alpha:appear(p,.12,.5)});let stages=[{label:'거의 같음',num:'+2분',a:4.10,b:3.48},{label:'보통',num:'+21분',a:4.60,b:4.01},{label:'큼',num:'+77분',a:5.37,b:5.01}];let v=p<1.5?0:p<3?1:2;let transfer=p<1.5?0:p<3?smooth((p-1.5)/.28):smooth((p-3)/.28);let prev=Math.max(v-1,0);let a=v===0?stages[0].a:lerp(stages[prev].a,stages[v].a,transfer);let b=v===0?stages[0].b:lerp(stages[prev].b,stages[v].b,transfer);const cx=646,cy=404;arc(cx,cy,135,-Math.PI/2,Math.PI*2,'#2D2D34',17);arc(cx,cy,106,-Math.PI/2,Math.PI*2,'#323239',13);arc(cx,cy,135,-Math.PI/2,a,C.mint,16);arc(cx,cy,106,-Math.PI/2,b,C.white,12);tx(stages[v].num,cx,cy+20,70,750,project.accent,{align:'center'});tx(stages[v].label,cx,cy-42,20,500,C.muted,{align:'center'});const names=['거의 같음','보통','큼'];for(let i=0;i<3;i++){const x=473+i*170;rect(x,606,140,35,i===v?'#263E37':'#1B1B22',1,17);tx(names[i],x+70,629,17,600,i===v?project.accent:C.muted,{align:'center'})} }
-function draw7(l,d,s){const p=l*(5/d);drawBg(8);frameMarks(8);tx(s.eyebrow,93,125,13,600,C.muted,{alpha:appear(p,.1,.6)});multiline(s.title,91,192,53,800,C.white,{alpha:appear(p,.2,.7)});const a=appear(p,.75,.6);ctx.save();ctx.globalAlpha=a;rect(81,364,1114,243,'#14151A',1,13);line(81,365,1195,365,'#3B3C47',1);const vals=[['연령대','20대'],['직업','학생'],['평일','23:30 – 07:10'],['주말','01:00 – 09:20']];let x=101;for(let i=0;i<4;i++){let ww=i<2?210:305;tx(vals[i][0],x+12,421,17,500,C.muted);tx(vals[i][1],x+12,485,i<2?34:30,650,C.white,{maxWidth:ww-10});if(i!==3)line(x+ww+3,389,x+ww+3,565,'#32323B',1);x+=ww+12;}ctx.restore();let click=appear(p,1.8,.42);rect(433,631,404,66,project.accent,.5+.5*click,32);tx(p<2.52?'비슷한 수면 찾기':'탐색 중…',635,674,26,700,'#122019',{align:'center'});if(p>2.65){let prog=easeInOut((p-2.65)/2.2);rect(0,0,W,H,'#050507',prog*.9);ellipse(640,360,28+prog*280,project.accent,2,.95*prog);tx('LOCATING YOUR SLEEP PATTERN',640,597,16,600,C.muted,{align:'center',alpha:prog})} }
-function draw8(l,d,s){const p=l*(4/d);drawBg(9);frameMarks(9);tx(s.eyebrow,91,159,14,600,C.muted,{alpha:appear(p,.28,.5)});const lines=String(s.title).split('\n');reveal(lines[0]||'',88,333,83,780,C.white,p,.38,.8);reveal(lines[1]||'',88,477,103,820,project.accent,p,1.25,.8);line(94,519,94+appear(p,1.7,.75)*670,519,C.lav,2,.8);tx(s.subtitle,91,594,26,460,C.muted,{alpha:appear(p,2.1,.55)})}
-function draw9(l,d,s){const p=l*(3/d);drawBg(10);const a=appear(p,.18,.9);const words=String(s.title||'SOCIAL JETLAG').split(/\s+/);tx(words[0]||'',97,303,159,800,C.white,{alpha:a});tx(words.slice(1).join(' '),344,463,157,800,C.white,{alpha:appear(p,.55,.75)});line(95,511,95+appear(p,1.18,.65)*720,511,project.accent,2);tx(s.subtitle,101,584,30,450,C.muted,{alpha:appear(p,1.35,.6)});tx('평일과 주말 사이, 어긋나는 수면의 리듬',100,627,17,500,C.soft,{alpha:appear(p,1.85,.5)});tx('SLEEP ATLAS  /  2024',100,678,12,550,C.muted,{alpha:appear(p,2.0,.45)})}
+function draw6(l,d,s){
+  const p=l*(4.5/d);drawBg(7);frameMarks(7);
+  tx(s.eyebrow,640,118,13,600,C.muted,{align:'center'});
+  multiline(s.title,640,186,53,780,C.white,{alpha:appear(p,.12,.5),align:'center',lineHeight:61});
+  const stages=[{label:'거의 같음',num:'+2분',a:4.10,b:3.48},{label:'보통',num:'+21분',a:4.60,b:4.01},{label:'큼',num:'+77분',a:5.37,b:5.01}];
+  const v=p<1.5?0:p<3?1:2;
+  const transfer=p<1.5?0:p<3?smooth((p-1.5)/.28):smooth((p-3)/.28);
+  const prev=Math.max(v-1,0);
+  const a=v===0?stages[0].a:lerp(stages[prev].a,stages[v].a,transfer);
+  const b=v===0?stages[0].b:lerp(stages[prev].b,stages[v].b,transfer);
+  const cx=646,cy=420;
+  arc(cx,cy,124,-Math.PI/2,Math.PI*2,'#2D2D34',17);
+  arc(cx,cy,98,-Math.PI/2,Math.PI*2,'#323239',13);
+  arc(cx,cy,124,-Math.PI/2,a,C.mint,16);
+  arc(cx,cy,98,-Math.PI/2,b,C.white,12);
+  tx(stages[v].num,cx,cy+19,68,750,project.accent,{align:'center'});
+  tx(stages[v].label,cx,cy-38,20,500,C.muted,{align:'center'});
+  const names=['거의 같음','보통','큼'];
+  for(let i=0;i<3;i++){const x=473+i*170;rect(x,599,140,35,i===v?'#263E37':'#1B1B22',1,17);tx(names[i],x+70,622,17,600,i===v?project.accent:C.muted,{align:'center'});}
+}
+
+function draw7(l,d,s){
+  const p=l*(5/d);drawBg(8);frameMarks(8);
+  tx(s.eyebrow,640,116,13,600,C.muted,{alpha:appear(p,.1,.6),align:'center'});
+  multiline(s.title,640,184,53,800,C.white,{alpha:appear(p,.2,.7),align:'center',lineHeight:61});
+  const a=appear(p,.75,.6);
+  ctx.save();ctx.globalAlpha=a;rect(81,364,1114,243,'#14151A',1,13);
+  const vals=[['연령대','20대'],['직업','학생'],['평일','23:30 – 07:10'],['주말','01:00 – 09:20']];
+  const widths=[215,215,288,288];let x=119;
+  for(let i=0;i<4;i++){
+    const ww=widths[i],cx=x+ww/2;
+    tx(vals[i][0],cx,429,17,500,C.muted,{align:'center'});
+    tx(vals[i][1],cx,493,i<2?34:27,650,C.white,{align:'center',maxWidth:ww-16});
+    if(i!==3)line(x+ww+8,392,x+ww+8,564,'#32323B',1);
+    x+=ww+15;
+  }
+  ctx.restore();
+  const click=appear(p,1.8,.42);rect(433,631,404,66,project.accent,.5+.5*click,32);
+  tx(p<2.52?'비슷한 수면 찾기':'탐색 중…',635,674,26,700,'#122019',{align:'center'});
+  if(p>2.65){
+    const prog=easeInOut((p-2.65)/2.2);
+    rect(0,0,W,H,'#050507',prog*.9);
+    ellipse(640,360,28+prog*280,project.accent,2,.95*prog);
+    tx('LOCATING YOUR SLEEP PATTERN',640,597,16,600,C.muted,{align:'center',alpha:prog});
+  }
+}
+
+function draw8(l,d,s){
+  const p=l*(4/d);drawBg(9);frameMarks(9);
+  tx(s.eyebrow,640,158,14,600,C.muted,{alpha:appear(p,.28,.5),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,332,78,780,C.white,p,.38,.8);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,468,99,820,project.accent,p,1.25,.8);
+  tx(s.subtitle,640,573,26,460,C.muted,{alpha:appear(p,2.1,.55),align:'center'});
+}
+
+function draw9(l,d,s){
+  const p=l*(3/d);drawBg(10);
+  const words=String(s.title||'SOCIAL JETLAG').trim().split(/\s+/);
+  tx(words[0]||'',640,301,159,800,C.white,{alpha:appear(p,.18,.9),align:'center',maxWidth:1110});
+  if(words.length>1)tx(words.slice(1).join(' '),640,461,157,800,C.white,{alpha:appear(p,.55,.75),align:'center',maxWidth:1110});
+  tx(s.subtitle,640,553,30,450,C.muted,{alpha:appear(p,1.35,.6),align:'center'});
+  tx('평일과 주말 사이, 어긋나는 수면의 리듬',640,613,17,500,C.soft,{alpha:appear(p,1.85,.5),align:'center'});
+  tx('SLEEP ATLAS  /  2024',640,676,12,550,C.muted,{alpha:appear(p,2.0,.45),align:'center'});
+}
+
 const drawScene=[draw0,draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8,draw9];
 function videoSync(video, active, target, rate){if(!active){if(!video.paused)video.pause();video.style.opacity='0';return}video.style.opacity='1';const d=Number.isFinite(video.duration)?video.duration:999;const to=clamp(target,0,Math.max(0,d-.05));try{video.playbackRate=rate;if(!playing || Math.abs(video.currentTime-to)>.38){if(Math.abs(video.currentTime-to)>.055)video.currentTime=to;}if(playing&&video.paused)video.play().catch(()=>{});if(!playing&&!video.paused)video.pause()}catch{}}
 function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=starts()[idx],local=clamp(at-st,0,sc.duration);ctx.clearRect(0,0,W,H);ctx.save();
