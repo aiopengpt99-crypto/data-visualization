@@ -57,7 +57,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V21<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V22<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -95,14 +95,14 @@
         </div>
         <div class="inspector-section" id="scene8VideoSettings" hidden>
           <div class="field-head">SCENE 08 · HIGH-QUALITY VIDEO</div>
-          <p class="scene8-video-hint">8번 중앙 구 영상만 바꿉니다. 타이포와 다른 장면은 그대로 유지됩니다.</p>
+          <p class="scene8-video-hint">7번 장면 영상만 바꿉니다. 타이포와 다른 장면은 그대로 유지됩니다.</p>
           <button type="button" class="top-btn scene8-upload-button" id="scene8ChooseVideo">고화질 MP4 선택하기</button>
           <input type="file" id="scene8VideoFile" accept="video/mp4,video/quicktime,video/*" hidden>
           <p id="scene8VideoStatus" class="scene8-video-hint">기존 영상 재생 중 · 영상 선택 시 이 브라우저에 저장됩니다.</p>
         </div>
         <div class="inspector-section">
           <div class="field-head">ANIMATION</div>
-          <label class="range-field"><div><span>장면 길이</span><output id="durationValue">3.0s</output></div><input id="editDuration" type="range" min="1.5" max="12" step="0.5"></label>
+          <label class="range-field"><div><span>장면 길이</span><output id="durationValue">3.0s</output></div><input id="editDuration" type="range" min="1.5" max="30" step="0.5"></label>
           <label class="range-field"><div><span>타이포그래피 크기</span><output id="typeScaleValue">100%</output></div><input id="typeScale" type="range" min="70" max="135" step="5"></label>
           <div id="portalSettings" class="scene-special" hidden><label class="range-field"><div><span>원 확장 속도</span><output id="portalValue">2.8s</output></div><input id="portalTime" type="range" min="1.4" max="4" step="0.1"></label></div>
           <div id="planeSettings" class="scene-special" hidden><label class="range-field"><div><span>비행기 궤적 높이</span><output id="planeValue">100%</output></div><input id="planeCurve" type="range" min="50" max="160" step="5"></label></div>
@@ -137,9 +137,9 @@ const DEFAULT_PROJECT = {
     {id:'02', name:'월요일의 피곤함', short:'QUESTION', duration:3, eyebrow:'MONDAY MORNING', title:'우리는 왜 월요일에\n피곤할까?', subtitle:'금요일엔 늦게 자고, 월요일엔 일찍 일어나는 우리.', description:'질문이 순차 등장하고 핵심 단어를 강조'},
     {id:'03', name:'매주 겪는 시차', short:'FLIGHT', duration:4, eyebrow:'A SHIFT WITHOUT TRAVEL', title:'비행기를 타지 않아도,\n매주 겪는 시차', subtitle:'평일과 주말의 수면 중간 시각 차이', description:'비행기 곡선 이동 + 평일·주말 수면 구간'},
     {id:'04', name:'48,621개 기록', short:'DATA', duration:4, eyebrow:'2024  /  TIME USE SURVEY', title:'48,621', subtitle:'개의 수면 기록', description:'숫자 카운트업 / 데이터 소개'},
-    {id:'05', name:'구 등장', short:'GLOBE REVEAL', duration:7.5, eyebrow:'VISUALIZING THE INVISIBLE', title:'수면 패턴을\n지구에 담다', subtitle:'흩어진 수면 기록이 하나의 구로 펼쳐집니다.', description:'비행기가 중앙으로 진입하고 원이 확장되며 구 등장'},
-    {id:'06', name:'연령대별 탐색', short:'AGE TERRAIN', duration:8, eyebrow:'AGE / SLEEP LANDSCAPE', title:'연령대에 따라\n구를 탐구해보세요', subtitle:'', description:'큰 타이포가 왼쪽에서 빠르게 등장한 후 중간에 왼쪽으로 퇴장 / 구 영상 유지'},
-    {id:'07', name:'나의 시차 찾기', short:'PERSONAL SEARCH', duration:5, eyebrow:'FIND MY SOCIAL JETLAG', title:'당신의 시차는\n어디에 위치하나요?', subtitle:'내 수면 패턴과 비슷한 기록 찾기', description:'이미 입력된 검색 UI → 확인 → 구로 이동'},
+    {id:'05', name:'구 등장', short:'GLOBE REVEAL', duration:9.5, eyebrow:'VISUALIZING THE INVISIBLE', title:'수면 패턴을\n지구에 담다', subtitle:'흩어진 수면 기록이 하나의 구로 펼쳐집니다.', description:'비행기가 중앙으로 진입하고 원이 확장되며 구 등장'},
+    {id:'06', name:'연령대별 탐색', short:'AGE TERRAIN', duration:16.5, eyebrow:'AGE / SLEEP LANDSCAPE', title:'연령대에 따라\n구를 탐구해보세요', subtitle:'', description:'큰 타이포가 왼쪽에서 빠르게 등장한 후 중간에 왼쪽으로 퇴장 / 구 영상 유지'},
+    {id:'07', name:'나의 시차 찾기', short:'PERSONAL SEARCH', duration:13.5, eyebrow:'FIND MY SOCIAL JETLAG', title:'당신의 시차는\n어디에 위치하나요?', subtitle:'내 수면 패턴과 비슷한 기록 찾기', description:'이미 입력된 검색 UI → 확인 → 구로 이동'},
     {id:'08', name:'마지막 질문', short:'REFLECTION', duration:4, eyebrow:'ONE DAY, DIFFERENT RHYTHMS', title:'주말의 늦잠은\n게으름일까요?', subtitle:'같은 24시간, 서로 다른 시간표.', description:'검은 배경으로 전환 후 마지막 질문 유지'},
     {id:'09', name:'사회적 시차의 의미', short:'MESSAGE', duration:6, eyebrow:'RETHINKING REST', title:'게으름이 아닌,\n어긋난 시간의 흔적.', subtitle:'하나의 시간표 안에서, 우리는 서로 다른 리듬으로 살아갑니다.\n그 차이를 이해하는 것이 변화의 시작입니다.', description:'게으름에 대한 시선을 바꾸는 메시지 / 페이드 인과 잔향'},
     {id:'10', name:'엔딩', short:'ENDING', duration:3, eyebrow:'SLEEP ATLAS', title:'SOCIAL JETLAG', subtitle:'reshape our natural rhythms', description:'최종 타이틀 + 서브카피 / 잔향'}
@@ -180,6 +180,7 @@ function normalizeProject(p){
       merged.title='연령대에 따라\n구를 탐구해보세요';
       merged.subtitle='';
     }
+    if(i===4||i===5||i===6)merged.duration=Math.max(Number(merged.duration)||0,DEFAULT_PROJECT.scenes[i].duration);
     return merged;
   })};
 }
@@ -404,18 +405,20 @@ function draw4(l,d,s){
   // Keep the underlying reveal footage, approaching plane and expanding portal.
   const u=easeInOut((p-.2)/1.75);
   const p0=[90,610],p1=[285,520],p2=[530,180],p3=[640,360];
-  if(p<2.25){
+  if(globe.dataset.studioClip!=='true' && p<2.25){
     const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
     airplaneExhaust(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.72,(1-smooth((p-1.9)/.3))*.6);
     aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.72,1);
   }
-  const progress=easeInOut((p-1.8)/project.portalTime);
-  ellipse(640,360,12+progress*466,project.accent,1.2,(1-progress)*.9);
-  ctx.save();ctx.globalAlpha=(1-progress)*.62;
-  ellipse(640,360,20+progress*468,C.lav,1,.8);ctx.restore();
+  if(globe.dataset.studioClip!=='true'){
+    const progress=easeInOut((p-1.8)/project.portalTime);
+    ellipse(640,360,12+progress*466,project.accent,1.2,(1-progress)*.9);
+    ctx.save();ctx.globalAlpha=(1-progress)*.62;
+    ellipse(640,360,20+progress*468,C.lav,1,.8);ctx.restore();
+  }
 }
 function draw5(l,d,s){
-  const p=l*(8/d);
+  const p=l;
   ctx.clearRect(0,0,W,H);
   // Scene 06 — oversized Figma-like headline at the top left.
   // Fast slide-in, a brief hold, then a fast exit off the left edge at mid-scene.
@@ -441,7 +444,7 @@ function draw5(l,d,s){
     }));
   }
   // Preserve the original age transitions and their position beneath the globe.
-  const idx=Math.min(2,Math.floor(p/2.6));
+  const idx=Math.min(2,Math.floor((l/Math.max(d,.01))*3));
   const ages=['10대','20대','30대'],wp=appear(p,.6,.6);
   rect(504,591,272,59,'#0D0E12',.9,5);
   tx(ages[idx]+'   /   SLEEP TERRAIN',640,629,21,650,idx===0?C.lav:idx===1?C.pink:C.mint,{alpha:wp,align:'center'});
@@ -497,13 +500,13 @@ function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=star
   // Show the true frame when paused too, so the typing animation isn't concealed by a completed title still.
   drawScene[idx](local,sc.duration,sc);
   ctx.restore();const isGlobe=idx===4,isAge=idx===5,isSearch=idx===6;
-  let scene5p=local*(7.5/sc.duration),rad=easeInOut((scene5p-1.8)/project.portalTime);
-  globe.style.clipPath=`circle(${Math.max(.01,rad*79)}% at 50% 50%)`;
+  const scene5p=local*(7.5/sc.duration),rad=easeInOut((scene5p-1.8)/project.portalTime);
+  globe.style.clipPath=globe.dataset.studioClip==='true'?'none':`circle(${Math.max(.01,rad*79)}% at 50% 50%)`;
   age.style.clipPath='none';
-  videoSync(globe,isGlobe,Math.max(0,(scene5p-1.0)*.86),speed*.86*7.5/sc.duration);
-  videoSync(age,isAge,local*(8/sc.duration),speed*8/sc.duration);
-  videoSync(searchMovie,isSearch,Math.max(0,local*8/sc.duration),speed*8/sc.duration);
-  searchPoster.style.opacity=isSearch?String(Math.max(0,1-appear(local,.1,.8))):'0';if(currentIndex!==idx){currentIndex=idx;updateSceneUI(idx,false)}let pr=duration>0?at/duration:0;$('timelineNeedle').style.left=(pr*100)+'%';$('scrub').value=at;$('timecode').innerHTML=formatted(at)+' <span>/ '+formatted(duration)+'</span>'}
+  videoSync(globe,isGlobe,globe.dataset.studioClip==='true'?local:Math.max(0,(scene5p-1.0)*.86),globe.dataset.studioClip==='true'?speed:speed*.86*7.5/sc.duration);
+  videoSync(age,isAge,age.dataset.studioClip==='true'?local:local*(8/sc.duration),age.dataset.studioClip==='true'?speed:speed*8/sc.duration);
+  videoSync(searchMovie,isSearch,searchMovie.dataset.studioClip==='true'?local:Math.max(0,local*8/sc.duration),searchMovie.dataset.studioClip==='true'?speed:speed*8/sc.duration);
+  searchPoster.style.opacity=(isSearch&&searchMovie.dataset.studioClip!=='true')?String(Math.max(0,1-appear(local,.1,.8))):'0';if(currentIndex!==idx){currentIndex=idx;updateSceneUI(idx,false)}let pr=duration>0?at/duration:0;$('timelineNeedle').style.left=(pr*100)+'%';$('scrub').value=at;$('timecode').innerHTML=formatted(at)+' <span>/ '+formatted(duration)+'</span>'}
 function play(){if(time>=duration-.01)time=0;playing=true;lastFrame=0;$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
 function pause(){playing=false;lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
 function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();if(playing)requestAnimationFrame(loopFrame)}
@@ -562,6 +565,7 @@ function applyScene8Video(file,name){
   if(scene8ObjectUrl)URL.revokeObjectURL(scene8ObjectUrl);
   scene8ObjectUrl=URL.createObjectURL(file);
   searchMovie.dataset.userVideo='true';
+  searchMovie.dataset.studioClip='false';
   searchMovie.pause();
   searchMovie.src=scene8ObjectUrl;
   searchMovie.load();
@@ -593,6 +597,32 @@ function bindScene8VideoPicker(){
   });
 }
 
+
+// User-supplied After Effects edits for scenes 05, 06, 07.
+// The three MP4s are normal repository assets and take priority over older demo footage.
+async function loadUploadedSceneVideos(){
+  const files=[
+    {video:searchMovie,scene:6,url:'./assets/scene07-personal.mp4?v=20261202'},
+    {video:globe,scene:4,url:'./assets/scene05-intro.mp4?v=20261202'},
+    {video:age,scene:5,url:'./assets/scene06-age.mp4?v=20261202'}
+  ];
+  await Promise.all(files.map(async({video,scene,url})=>{
+    try{
+      const response=await fetch(url,{method:'HEAD',cache:'no-store'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      video.pause();
+      video.dataset.studioClip='true';
+      if(video===searchMovie)video.dataset.userVideo='true';
+      video.src=url;
+      video.preload='auto';
+      video.load();
+      if(!playing&&whichScene(time)===scene)render();
+    }catch(e){
+      console.info('Optional scene footage not deployed yet:',url,e.message||e);
+    }
+  }));
+}
+
 function init(){
   // Frame 08: load the web-optimized MP4 made from the user-provided MOV.
   // Start with the bundled globe movie as a safe fallback, then switch to actual footage.
@@ -610,7 +640,7 @@ function init(){
     })
     .catch(error=>console.warn('Scene 08 using built-in video fallback:',error));
   buildSceneList();buildTimeline();bindEditor();bindPlayer();bindStorage();bindScene8VideoPicker();seek(0);
-  restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error));updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};requestAnimationFrame(()=>play());}
+  restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error)).finally(()=>loadUploadedSceneVideos());updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};requestAnimationFrame(()=>play());}
 try { init(); document.documentElement.classList.add('motion-ready'); } catch (error) { console.error('Motion Studio startup error:', error); const notice=document.getElementById('startupNotice'); if(notice){notice.hidden=false; notice.textContent='미리보기를 불러오지 못했습니다. 새로고침하거나 오류 정보를 공유해 주세요.';} }
 </script>
 </body>
