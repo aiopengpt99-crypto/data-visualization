@@ -140,18 +140,40 @@ function hint(s){tx(s,83,610,13,500,C.soft)}
 function draw0(l,d,s){
   const p=l*(3/d);
   drawBg(1);
-  // Scene 01: centered hero typography; no underline or decorative frame rules.
-  // Normalize line breaks so previous localStorage edits also display as one title.
+  // Scene 01: centered title types in character by character.
+  // Keep the final text centered throughout typing; do not add an underline.
   const title=String(s.title||'SOCIAL JETLAG').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
-  const titleReveal=appear(p,.12,.95);
-  const subReveal=appear(p,.88,.62);
   const nominalSize=122;
   ctx.save();
   ctx.font=font(nominalSize,800);
   const measured=ctx.measureText(title).width;
   ctx.restore();
   const fittedSize=nominalSize*Math.min(1,1100/Math.max(1,measured));
-  tx(title,640,366+(1-titleReveal)*27,fittedSize,800,C.white,{alpha:titleReveal,align:'center'});
+
+  // Typewriter effect: characters appear in discrete steps over ~1.55s.
+  const typeStart=.24, typeDuration=1.55;
+  const progress=clamp((p-typeStart)/typeDuration);
+  const charCount=Math.min(title.length,Math.floor(progress*title.length+1e-6));
+  const typed=title.slice(0,charCount);
+  ctx.save();
+  ctx.font=font(fittedSize,800);
+  const titleWidth=ctx.measureText(title).width;
+  const typedWidth=ctx.measureText(typed).width;
+  const actualFontSize=Math.round(fittedSize*project.typeScale/100);
+  ctx.restore();
+  const left=640-titleWidth/2;
+  if(typed)tx(typed,left,366,fittedSize,800,C.white);
+
+  // A slim blinking caret follows the final typed letter, then disappears.
+  const finishedAt=typeStart+typeDuration;
+  const showCaret=p>=.05&&p<2.55&&(p<finishedAt||Math.floor((p-finishedAt)/.22)%2===0);
+  if(showCaret){
+    const caretX=left+typedWidth+7;
+    rect(caretX,366-actualFontSize*.83,3,actualFontSize*.99,C.mint,.96,1.5);
+  }
+
+  // Let the supporting sentence enter once the title is nearly complete.
+  const subReveal=appear(p,1.73,.57);
   tx(s.subtitle,640,449+(1-subReveal)*14,27,400,C.muted,{alpha:subReveal,align:'center'});
 }
 function draw1(l,d,s){
