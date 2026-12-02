@@ -431,7 +431,6 @@ function draw3(l,d,s){
   const p=l*(4/d);drawBg(4);
   // Pixels appear first, with the typography on top.
   drawTopviewPixels(p);
-  frameMarks(4);
   tx(s.eyebrow,640,157,15,600,C.muted,{alpha:appear(p,.25,.5),align:'center'});
   const count=Math.round(48621*easeOut((p-.45)/1.6));
   const final=(s.title||'48,621').replace(/[^0-9]/g,'');
