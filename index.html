@@ -72,7 +72,7 @@
             <button id="stepForward" class="control-icon" title="다음 장면">›</button>
           </div>
           <div class="timecode" id="timecode">00:00.0 <span>/ 00:47.5</span></div>
-          <div class="control-group control-end"><button id="audioToggle" class="audio-toggle" type="button" aria-pressed="false" aria-label="배경 음악 켜기" title="오리지널 앰비언트 사운드 켜기 / 끄기">♪ 소리 켜기</button><label class="speed-label" for="playbackSpeed">SPEED</label><select id="playbackSpeed" title="재생 속도"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><label class="loop-label"><input id="loopEnabled" type="checkbox"> 반복</label></div>
+          <div class="control-group control-end"><button id="audioToggle" class="audio-toggle" type="button" aria-pressed="false" aria-label="배경 음악 켜기" title="무료 배경음악: Valley Sunset (Mixkit) · 클릭해서 켜기 / 끄기">♪ BGM 켜기</button><label class="speed-label" for="playbackSpeed">SPEED</label><select id="playbackSpeed" title="재생 속도"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><label class="loop-label"><input id="loopEnabled" type="checkbox"> 반복</label></div>
         </div>
       </div>
       <section class="timeline-panel" aria-label="영상 타임라인">
@@ -84,7 +84,7 @@
         </div>
         <div id="timelineTicks" class="timeline-ticks"><span>00:00</span><span>00:47</span></div>
       </section>
-      <div class="studio-footer"><span><span class="status-dot muted-dot"></span> 모든 변경사항은 이 브라우저에 자동 저장됩니다.</span><button id="loadJson" class="footer-link">설정 불러오기 ↗</button><input type="file" id="jsonFile" accept="application/json,.json" hidden></div>
+      <div class="studio-footer"><span><span class="status-dot muted-dot"></span> 모든 변경사항은 이 브라우저에 자동 저장됩니다.</span><span class="music-credit" style="color:#8F909C;font-size:10px">BGM: Valley Sunset · Alejandro Magaña (A. M.) / <a href="https://mixkit.co/license/#musicFree" target="_blank" rel="noopener noreferrer" style="color:#B8E8DB">Mixkit Free License</a></span><button id="loadJson" class="footer-link">설정 불러오기 ↗</button><input type="file" id="jsonFile" accept="application/json,.json" hidden></div>
     </main>
 
     <aside class="inspector" aria-label="장면 편집기">
@@ -566,90 +566,75 @@ function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=star
   videoSync(searchMovie,isSearch,searchMovie.dataset.studioClip==='true'?local:Math.max(0,local*8/sc.duration),searchMovie.dataset.studioClip==='true'?speed:speed*8/sc.duration);
   searchPoster.style.opacity=(isSearch&&searchMovie.dataset.studioClip!=='true')?String(Math.max(0,1-appear(local,.1,.8))):'0';if(currentIndex!==idx){currentIndex=idx;updateSceneUI(idx,false)}let pr=duration>0?at/duration:0;$('timelineNeedle').style.left=(pr*100)+'%';$('scrub').value=at;$('timecode').innerHTML=formatted(at)+' <span>/ '+formatted(duration)+'</span>'}
 
-// Original, low-volume generative ambient soundtrack (no licensed recordings).
-// Web Audio is unlocked only by an explicit click on the sound toggle.
-let sjAudioCtx=null,sjAudioOut=null,sjAudioEnabled=false;
-let sjLastBeat=-1,sjLastScene=-1,sjGapCuePlayed=false;
-function sjCreateAudio(){
-  if(sjAudioCtx)return true;
-  const AudioEngine=window.AudioContext||window.webkitAudioContext;
-  if(!AudioEngine)return false;
-  sjAudioCtx=new AudioEngine();
-  sjAudioOut=sjAudioCtx.createGain();
-  sjAudioOut.gain.value=0;
-  sjAudioOut.connect(sjAudioCtx.destination);
-  return true;
+// One royalty-free background music track; all former synthesized notes and scene cues are removed.
+// "Valley Sunset" by Alejandro Magaña (A. M.), Mixkit Stock Music Free License:
+// https://mixkit.co/free-stock-music/ambient/ | https://mixkit.co/license/#musicFree
+const SJ_BGM_URL='https://assets.mixkit.co/music/127/127.mp3';
+const SJ_BGM_VOLUME=.26;
+const sjMusic=new Audio(SJ_BGM_URL);
+sjMusic.preload='metadata';
+sjMusic.loop=true;
+sjMusic.volume=0;
+let sjAudioEnabled=false;
+
+function sjUpdateAudioButton(){
+  const btn=$('audioToggle');
+  if(!btn)return;
+  btn.setAttribute('aria-pressed',String(sjAudioEnabled));
+  btn.setAttribute('aria-label',sjAudioEnabled?'배경음악 끄기':'배경음악 켜기');
+  btn.textContent=sjAudioEnabled?'♪ BGM 끄기':'♪ BGM 켜기';
 }
-function sjAudioFade(target){
-  if(!sjAudioCtx||!sjAudioOut)return;
-  const t=sjAudioCtx.currentTime;
-  sjAudioOut.gain.cancelScheduledValues(t);
-  sjAudioOut.gain.setTargetAtTime(target,t,.065);
-}
-function sjAudioNote(freq,length=.9,level=.09,kind='sine',delay=0){
-  if(!sjAudioEnabled||!playing||!sjAudioCtx||sjAudioCtx.state!=='running')return;
-  const start=sjAudioCtx.currentTime+Math.max(0,delay);
-  const osc=sjAudioCtx.createOscillator(),filter=sjAudioCtx.createBiquadFilter(),envelope=sjAudioCtx.createGain();
-  osc.type=kind;
-  osc.frequency.setValueAtTime(freq,start);
-  filter.type='lowpass';filter.frequency.value=920;
-  envelope.gain.setValueAtTime(.00001,start);
-  envelope.gain.exponentialRampToValueAtTime(level,start+.18);
-  envelope.gain.exponentialRampToValueAtTime(.00001,start+length);
-  osc.connect(filter);filter.connect(envelope);envelope.connect(sjAudioOut);
-  osc.start(start);osc.stop(start+length+.04);
+function sjSyncAudio(){
+  if(!Number.isFinite(sjMusic.duration)||sjMusic.duration<=0)return;
+  const position=Math.min(Math.max(0,time),duration-.001)%sjMusic.duration;
+  if(Math.abs(sjMusic.currentTime-position)>.48){
+    try{sjMusic.currentTime=position;}catch(error){console.warn('BGM seek not ready',error);}
+  }
 }
 function sjAudioTick(){
-  if(!sjAudioEnabled||!playing||!sjAudioCtx||sjAudioCtx.state!=='running')return;
-  // Soft, repeating pentatonic phrases follow playback progress, not wall-clock timers.
-  const beat=Math.floor(time/2.1);
-  if(beat!==sjLastBeat){
-    sjLastBeat=beat;
-    const notes=[174.61,196,233.08,261.63,220,196,174.61,146.83];
-    const note=notes[((beat%notes.length)+notes.length)%notes.length];
-    sjAudioNote(note,2.25,.12,'sine');
-    sjAudioNote(note/2,2.50,.045,'sine',.07);
-  }
-  const scene=whichScene(time);
-  if(scene!==sjLastScene){
-    sjLastScene=scene;
-    if(scene>0) sjAudioNote([261.63,293.66,329.63,349.23,392,349.23,329.63,293.66,261.63,233.08][scene]||261.63,1.05,.09,'sine');
-  }
-  // The two time-gap dots split apart in scene 03 around local 1.42s.
-  if(scene===2&&!sjGapCuePlayed&&time>=sceneStart(2)+1.47){
-    sjGapCuePlayed=true;
-    sjAudioNote(523.25,.86,.11,'sine');
-    sjAudioNote(659.25,1.15,.07,'sine',.2);
-  }
-  if(scene!==2)sjGapCuePlayed=false;
+  if(!sjAudioEnabled)return;
+  sjMusic.playbackRate=speed;
+  // Quiet fade-in at opening and fade-out in final seconds, without scene effects.
+  const fadeIn=Math.min(1,Math.max(0,time/1.6));
+  const fadeOut=Math.min(1,Math.max(0,(duration-time)/2.2));
+  sjMusic.volume=SJ_BGM_VOLUME*fadeIn*fadeOut;
+  if(playing && sjMusic.readyState>=1)sjSyncAudio();
 }
-function sjResetAudioMarkers(){sjLastBeat=-1;sjLastScene=-1;sjGapCuePlayed=false;}
+function sjAudioStart(){
+  if(!sjAudioEnabled||!playing)return;
+  sjSyncAudio();
+  sjAudioTick();
+  const attempt=sjMusic.play();
+  if(attempt&&typeof attempt.catch==='function')attempt.catch(error=>{
+    console.warn('Background music playback blocked or unavailable',error);
+    if(error.name==='NotAllowedError'){
+      sjAudioEnabled=false;
+      sjUpdateAudioButton();
+    }else{
+      toast('배경음악을 불러오지 못했어요. 연결을 확인해 주세요.');
+    }
+  });
+}
 function sjBindAudio(){
   const btn=$('audioToggle');
   if(!btn)return;
-  btn.addEventListener('click',async()=>{
-    if(!sjAudioEnabled){
-      try{
-        if(!sjCreateAudio())throw new Error('AudioContext unavailable');
-        await sjAudioCtx.resume();
-        sjAudioEnabled=true;
-        sjResetAudioMarkers();
-        if(playing){sjAudioFade(.34);sjAudioTick();}
-      }catch(err){btn.textContent='소리 사용 불가';btn.title=String(err);return;}
-    }else{
-      sjAudioEnabled=false;
-      sjAudioFade(0);
-    }
-    btn.setAttribute('aria-pressed',String(sjAudioEnabled));
-    btn.setAttribute('aria-label',sjAudioEnabled?'배경 음악 끄기':'배경 음악 켜기');
-    btn.textContent=sjAudioEnabled?'♪ 소리 끄기':'♪ 소리 켜기';
+  sjMusic.addEventListener('loadedmetadata',()=>{sjSyncAudio();if(playing&&sjAudioEnabled)sjAudioStart();});
+  sjMusic.addEventListener('error',()=>{if(sjAudioEnabled)toast('음원 연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.');});
+  btn.addEventListener('click',()=>{
+    sjAudioEnabled=!sjAudioEnabled;
+    sjUpdateAudioButton();
+    if(sjAudioEnabled){
+      if(!playing)play();
+      else sjAudioStart();
+    }else sjMusic.pause();
   });
+  sjUpdateAudioButton();
 }
 
-function play(){if(time>=duration-.01)time=0;playing=true;sjResetAudioMarkers();if(sjAudioEnabled){sjAudioCtx?.resume().then(()=>{sjAudioFade(.34);sjAudioTick()}).catch(()=>{});}lastFrame=0;$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
-function pause(){playing=false;sjAudioFade(0);lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
-function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();sjAudioTick();if(playing)requestAnimationFrame(loopFrame)}
-function seek(to){time=clamp(to,0,duration);needsSync=true;sjResetAudioMarkers();render()}
+function play(){if(time>=duration-.01)time=0;playing=true;lastFrame=0;sjAudioStart();$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
+function pause(){playing=false;sjMusic.pause();lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
+function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true;sjSyncAudio()}else{time=duration;pause()}}}lastFrame=ms;render();sjAudioTick();if(playing)requestAnimationFrame(loopFrame)}
+function seek(to){time=clamp(to,0,duration);needsSync=true;sjSyncAudio();render()}
 function sceneStart(i){return starts()[clamp(i,0,project.scenes.length-1)]}
 function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true);if(i===0||i===2)play()});parent.append(card)})}
 function buildTimeline(){const bar=$('timelineSegments');bar.innerHTML='';project.scenes.forEach((sc,i)=>{const part=document.createElement('div');part.className='timeline-segment';part.dataset.index=i;part.dataset.media=(i===4||i===5)?'video':'canvas';part.style.flex=`${sc.duration} 1 0`;part.innerHTML=`<span class="seg-name">${sc.id} · ${escapeHTML(sc.short)}</span><span class="seg-time">${sc.duration.toFixed(1)}s</span>`;bar.append(part)});duration=totalDuration();$('scrub').max=duration;$('headerDuration').textContent=duration.toFixed(1)+'s';$('timelineTicks').innerHTML=`<span>00:00</span><span>${formatted(duration)}</span>`}
