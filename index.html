@@ -348,12 +348,12 @@ function draw2(l,d,s){
   // Subtle tracks and time ticks provide structure without suggesting measured hours.
   ctx.save();
   ctx.globalAlpha=trackAlpha;
-  rect(trackX,weekdayY,trackW,barH,'#292B34',1,7);
-  rect(trackX,weekendY,trackW,barH,'#292B34',1,7);
+  rect(trackX,weekdayY,trackW,barH,'#292B34',trackAlpha,7);
+  rect(trackX,weekendY,trackW,barH,'#292B34',trackAlpha,7);
   for(let i=0;i<=8;i++){
     const px=trackX+i*trackW/8;
-    line(px,weekdayY-9,px,weekdayY-5,'#50515D',1,.52);
-    line(px,weekendY+barH+5,px,weekendY+barH+9,'#50515D',1,.52);
+    line(px,weekdayY-9,px,weekdayY-5,'#50515D',1,.52*trackAlpha);
+    line(px,weekendY+barH+5,px,weekendY+barH+9,'#50515D',1,.52*trackAlpha);
   }
   ctx.restore();
 
@@ -364,13 +364,13 @@ function draw2(l,d,s){
   // horizontal position, then slides right to expose the time shift.
   ctx.save();
   ctx.globalAlpha=wdIn;
-  rect(weekdayX,weekdayY,sleepW*wdIn,barH,project.accent,1,7);
+  rect(weekdayX,weekdayY,sleepW*wdIn,barH,project.accent,wdIn,7);
   ctx.restore();
   const weekendSlide=easeInOut((p-1.13)/.65);
   const weX=weekdayX+(weekendX-weekdayX)*weekendSlide;
   ctx.save();
   ctx.globalAlpha=weIn;
-  rect(weX,weekendY,sleepW,barH,'#EEEAF1',1,7);
+  rect(weX,weekendY,sleepW,barH,'#EEEAF1',weIn,7);
   ctx.restore();
 
   // Fixed midpoint circles appear after each interval has settled.
@@ -407,10 +407,10 @@ function draw2(l,d,s){
     // Animated connecting arrow points from weekday midpoint to weekend.
     const gapProgress=easeOut((p-2.28)/.48);
     const xEnd=weekdayMid+(weekendMid-weekdayMid)*gapProgress;
-    line(weekdayMid,540,xEnd,540,project.accent,2.4,1);
+    line(weekdayMid,540,xEnd,540,project.accent,2.4,connectorIn);
     if(gapProgress>.92){
-      line(weekendMid-9,535,weekendMid,540,project.accent,2,1);
-      line(weekendMid-9,545,weekendMid,540,project.accent,2,1);
+      line(weekendMid-9,535,weekendMid,540,project.accent,2,connectorIn);
+      line(weekendMid-9,545,weekendMid,540,project.accent,2,connectorIn);
     }
     ctx.restore();
   }
