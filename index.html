@@ -333,7 +333,7 @@ function draw0(l,d,s){
   tx(s.subtitle,640,449+(1-subReveal)*14,27,400,C.muted,{alpha:subReveal,align:'center'});
 }
 function draw1(l,d,s){
-  const p=l*(3/d);drawBg(2);frameMarks(2);
+  const p=l*(3/d);drawBg(2);
   tx(s.eyebrow,640,163,14,600,C.muted,{alpha:appear(p,.4,.35),align:'center'});
   const lines=String(s.title||'').split('\n');
   reveal(lines[0]||'',640,296,64,700,C.white,p,.35,.55);
@@ -360,7 +360,6 @@ function draw2(l,d,s){
     aircraft(xy[0],xy[1],angle,.58,flightAlpha);
   }
 
-  frameMarks(3);
   tx(s.eyebrow,640,114,13,550,C.muted,{alpha:appear(p,.2,.5),align:'center'});
   const lines=String(s.title||'').split('\n');
   reveal(lines[0]||'',640,205,60,750,C.white,p,.2,.7);
@@ -555,7 +554,7 @@ function draw6(l,d,s){
   tx(bottomText,1215,658+(1-bottom)*29,70,800,C.white,{alpha:bottom,align:'right',shadow:true,maxWidth:1030});
 }
 function draw7(l,d,s){
-  const p=l*(4/d);drawBg(8);frameMarks(8);
+  const p=l*(4/d);drawBg(8);
   tx(s.eyebrow,640,158,14,600,C.muted,{alpha:appear(p,.28,.5),align:'center'});
   const lines=String(s.title||'').split('\n');
   reveal(lines[0]||'',640,332,78,780,C.white,p,.38,.8);
@@ -582,7 +581,6 @@ function draw9(l,d,s){
   if(words.length>1)tx(words.slice(1).join(' '),640,461,157,800,C.white,{alpha:appear(p,.55,.75),align:'center',maxWidth:1110});
   tx(s.subtitle,640,553,30,450,C.muted,{alpha:appear(p,1.35,.6),align:'center'});
   tx('평일과 주말 사이, 어긋나는 수면의 리듬',640,613,17,500,C.soft,{alpha:appear(p,1.85,.5),align:'center'});
-  tx('SLEEP ATLAS  /  2024',640,676,12,550,C.muted,{alpha:appear(p,2.0,.45),align:'center'});
 }
 const drawScene=[draw0,draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8,draw9];
 
