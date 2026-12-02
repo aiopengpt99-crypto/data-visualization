@@ -82,6 +82,25 @@ function frameMarks(num){
 function cubic(p0,p1,p2,p3,t){let s=1-t;return [s*s*s*p0[0]+3*s*s*t*p1[0]+3*s*t*t*p2[0]+t*t*t*p3[0],s*s*s*p0[1]+3*s*s*t*p1[1]+3*s*t*t*p2[1]+t*t*t*p3[1]]}
 function deriv(p0,p1,p2,p3,t){let s=1-t;return [3*s*s*(p1[0]-p0[0])+6*s*t*(p2[0]-p1[0])+3*t*t*(p3[0]-p2[0]),3*s*s*(p1[1]-p0[1])+6*s*t*(p2[1]-p1[1])+3*t*t*(p3[1]-p2[1])]}
 function aircraft(x,y,angle,s=1,a=1){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.fillStyle='#F7F6FA';ctx.shadowColor='#C2B6D3';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(31,0);ctx.lineTo(2,-4);ctx.lineTo(-18,-23);ctx.lineTo(-25,-23);ctx.lineTo(-12,-3);ctx.lineTo(-37,-9);ctx.lineTo(-40,-3);ctx.lineTo(-15,5);ctx.lineTo(-23,17);ctx.lineTo(-16,17);ctx.lineTo(2,6);ctx.closePath();ctx.fill();ctx.restore()}
+function airplaneExhaust(x,y,angle,scale=1,alpha=1){
+  if(alpha<=.001)return;
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.lineCap='round';
+  // Exhaust stays within 65px of the tail, with no persistent curve.
+  for(let i=0;i<2;i++){
+    const yoff=i===0?3:-4;
+    const gradient=ctx.createLinearGradient(-110,0,-44,0);
+    gradient.addColorStop(0,'rgba(183,177,200,0)');
+    gradient.addColorStop(.65,'rgba(183,177,200,.36)');
+    gradient.addColorStop(1,'rgba(218,212,230,.73)');
+    ctx.strokeStyle=gradient;
+    ctx.lineWidth=i===0?1.8:1.05;
+    ctx.globalAlpha=alpha*(i===0?1:.4);
+    ctx.beginPath();ctx.moveTo(-110,yoff+2);ctx.lineTo(-44,yoff);ctx.stroke();
+  }
+  ctx.restore();
+}
 function planeTail(u,p0,p1,p2,p3,col='#B7B1C8',alpha=.65){
   // The line is attached behind the moving airplane, never accumulated on the canvas.
   const front=Math.max(0,u-.023),back=Math.max(0,front-.14);
@@ -139,11 +158,13 @@ function draw2(l,d,s){
   const h=project.planeCurve/100;
   const p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];
   const u=easeInOut((p-.40)/3.25);
-  // Scene 03 only: a short fading contrail follows the plane; previous path does not remain.
-  const trailFade=1-smooth((p-3.33)/.55);
-  planeTail(u,p0,p1,p2,p3,'#B7B1C8',.73*trailFade);
   const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
-  aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.9,Math.min(1,appear(p,.15,.4)));
+  const angle=Math.atan2(dv[1],dv[0]);
+  // Only a tiny gradient exhaust is drawn in the plane's local coordinates.
+  // No flight-path geometry is drawn in scene 03.
+  const flightAlpha=Math.min(1,appear(p,.15,.4));
+  airplaneExhaust(xy[0],xy[1],angle,.9,flightAlpha*(1-smooth((p-3.35)/.5)));
+  aircraft(xy[0],xy[1],angle,.9,flightAlpha);
   ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35));
 }
 
