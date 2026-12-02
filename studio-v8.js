@@ -1,0 +1,313 @@
+
+'use strict';
+/*
+ * SOCIAL JETLAG / Motion Studio
+ * Standalone browser-based timeline. No external libraries and no build step.
+ * Text/scene length/palette edits auto-save in THIS browser (localStorage).
+ * Export JSON to carry edits to another browser or to share with a collaborator.
+ * The recordings are supplied as separate files in assets/.
+ */
+const PROJECT_KEY = 'social-jetlag-motion-studio-v1';
+const DEFAULT_PROJECT = {
+  version: 1,
+  accent: '#B8E8DB',
+  typeScale: 100,
+  portalTime: 2.8,
+  planeCurve: 100,
+  scenes: [
+    {id:'01', name:'오프닝', short:'TITLE', duration:3, eyebrow:'INTRODUCTION  /  01', title:'SOCIAL JETLAG', subtitle:'reshape our natural rhythms', description:'중앙 정렬 타이틀과 서브카피 / 장식 선 없음'},
+    {id:'02', name:'월요일의 피곤함', short:'QUESTION', duration:3, eyebrow:'MONDAY MORNING', title:'우리는 왜 월요일에\n피곤할까?', subtitle:'금요일엔 늦게 자고, 월요일엔 일찍 일어나는 우리.', description:'질문이 순차 등장하고 핵심 단어를 강조'},
+    {id:'03', name:'매주 겪는 시차', short:'FLIGHT', duration:4, eyebrow:'A SHIFT WITHOUT TRAVEL', title:'비행기를 타지 않아도,\n매주 겪는 시차', subtitle:'평일과 주말의 수면 중간 시각 차이', description:'비행기 곡선 이동 + 평일·주말 수면 구간'},
+    {id:'04', name:'48,621개 기록', short:'DATA', duration:4, eyebrow:'2024  /  TIME USE SURVEY', title:'48,621', subtitle:'개의 수면 기록', description:'숫자 카운트업 / 데이터 소개'},
+    {id:'05', name:'구 등장', short:'GLOBE REVEAL', duration:7.5, eyebrow:'VISUALIZING THE INVISIBLE', title:'수면 패턴을\n지구에 담다', subtitle:'흩어진 수면 기록이 하나의 구로 펼쳐집니다.', description:'비행기가 중앙으로 진입하고 원이 확장되며 구 등장'},
+    {id:'06', name:'연령대별 탐색', short:'AGE TERRAIN', duration:8, eyebrow:'AGE / SLEEP LANDSCAPE', title:'연령대별 수면 지형', subtitle:'연령대에 따라 지형을 탐구해보세요', description:'실제 웹사이트 녹화 영상 / 중앙 정렬된 구'},
+    {id:'07', name:'시차 게이지', short:'SHIFT GAUGE', duration:4.5, eyebrow:'THREE SLEEP PATTERNS', title:'시차의 차이를\n탐험해보세요', subtitle:'거의 같음  /  보통  /  큼', description:'원형 게이지와 수치가 1.5초 간격으로 전환'},
+    {id:'08', name:'나의 시차 찾기', short:'PERSONAL SEARCH', duration:5, eyebrow:'FIND MY SOCIAL JETLAG', title:'당신의 시차는\n어디에 위치하나요?', subtitle:'내 수면 패턴과 비슷한 기록 찾기', description:'이미 입력된 검색 UI → 확인 → 구로 이동'},
+    {id:'09', name:'마지막 질문', short:'REFLECTION', duration:4, eyebrow:'ONE DAY, DIFFERENT RHYTHMS', title:'주말의 늦잠은\n게으름일까요?', subtitle:'같은 24시간, 서로 다른 시간표.', description:'검은 배경으로 전환 후 마지막 질문 유지'},
+    {id:'10', name:'엔딩', short:'ENDING', duration:3, eyebrow:'SLEEP ATLAS', title:'SOCIAL JETLAG', subtitle:'reshape our natural rhythms', description:'최종 타이틀 + 서브카피 / 잔향'}
+  ]
+};
+const copy = x => JSON.parse(JSON.stringify(x));
+const C = {bg:'#050507',white:'#F6F5F8',muted:'#A6A5B1',soft:'#656571',pink:'#E7ABCC',lav:'#B7A6E0',mint:'#B8E8DB'};
+let project = loadProject();
+let duration = totalDuration();
+let playing = false, loop = false, speed = 1, time = 0, lastFrame = 0, currentIndex = -1, needsSync = true, scrubbing = false;
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d',{alpha:true});
+const globe=document.getElementById('videoGlobe'),age=document.getElementById('videoAge');
+const W=1280,H=720;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,v)=>a+(b-a)*v;
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const easeOut=x=>1-Math.pow(1-clamp(x),3);
+const easeInOut=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const appear=(v,a,d=.6)=>easeOut((v-a)/d);
+const exit=(v,a,d=.4)=>1-smooth((v-a)/d);
+const span=(v,a,b,d=.35)=>appear(v,a,d)*exit(v,b-d,d);
+function loadProject(){try{const p=JSON.parse(localStorage.getItem(PROJECT_KEY));if(p&&Array.isArray(p.scenes)&&p.scenes.length===10)return {...copy(DEFAULT_PROJECT),...p,scenes:p.scenes.map((s,i)=>({...copy(DEFAULT_PROJECT.scenes[i]),...s}))}}catch{}return copy(DEFAULT_PROJECT)}
+function saveProject(){try{localStorage.setItem(PROJECT_KEY,JSON.stringify(project))}catch{}}
+function totalDuration(){return project.scenes.reduce((n,s)=>n+Number(s.duration||0),0)}
+function starts(){let t=0;return project.scenes.map(s=>{const v=t;t+=Number(s.duration);return v})}
+function whichScene(at){const positions=starts();for(let i=positions.length-1;i>=0;i--)if(at>=positions[i]-1e-6)return i;return 0}
+function currentInfo(){const idx=whichScene(time),start=starts()[idx];return {index:idx,start,local:clamp(time-start,0,project.scenes[idx].duration),scene:project.scenes[idx]}}
+const formatted=s=>{const mm=Math.floor(s/60),ss=Math.floor(s%60),t=Math.floor((s-Math.floor(s))*10+1e-5);return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}.${t}`};
+function font(px=30,weight=700){return `${weight} ${Math.round(px*project.typeScale/100)}px Inter,"Helvetica Neue","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`}
+function tx(text,x,y,size=28,weight=700,color=C.white,opt={}){
+ ctx.save();ctx.font=font(size,weight);ctx.fillStyle=color;ctx.globalAlpha=opt.alpha??1;ctx.textBaseline='alphabetic';ctx.textAlign=opt.align||'left';
+ if(opt.shadow){ctx.shadowBlur=22;ctx.shadowColor='#000'}
+ if(opt.maxWidth)ctx.fillText(String(text),x,y,opt.maxWidth);else ctx.fillText(String(text),x,y);
+ ctx.restore();
+}
+function multiline(text,x,y,size=32,weight=700,color=C.white,opt={}){
+ let lines=String(text||'').split('\n');const h=opt.lineHeight||size*1.16;
+ lines.forEach((line,i)=>tx(line,x,y+i*h,size,weight,color,opt));return y+(lines.length-1)*h;
+}
+function line(x1,y1,x2,y2,color='#5B5B68',w=1,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
+function ellipse(x,y,r,color,w=1,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.restore()}
+function rect(x,y,w,h,color,alpha=1,r=0){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.restore()}
+function reveal(text,x,y,size,weight,color,p,start,d=.55,dir=0){
+  const a=appear(p,start,d);if(a<=0)return;
+  ctx.save();ctx.globalAlpha=a;
+  multiline(text,x+dir*(1-a)*48,y+(1-a)*size*.48,size,weight,color,{align:'center'});
+  ctx.restore();
+}
+
+function drawBg(sceneNumber=0){ctx.save();let grad=ctx.createRadialGradient(750,350,80,640,360,950);grad.addColorStop(0,'#13111B');grad.addColorStop(.46,'#08080E');grad.addColorStop(1,C.bg);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.restore()}
+function frameMarks(num){
+  // Minimal centered film metadata; no horizontal decorative rules.
+  tx('SLEEP  /  ATLAS',640,42,12,600,C.muted,{align:'center'});
+  if(num!==8)tx('DATA VISUALIZATION  /  2024    ·    '+String(num).padStart(2,'0')+' / 10',640,687,11,500,C.soft,{align:'center'});
+}
+
+function cubic(p0,p1,p2,p3,t){let s=1-t;return [s*s*s*p0[0]+3*s*s*t*p1[0]+3*s*t*t*p2[0]+t*t*t*p3[0],s*s*s*p0[1]+3*s*s*t*p1[1]+3*s*t*t*p2[1]+t*t*t*p3[1]]}
+function deriv(p0,p1,p2,p3,t){let s=1-t;return [3*s*s*(p1[0]-p0[0])+6*s*t*(p2[0]-p1[0])+3*t*t*(p3[0]-p2[0]),3*s*s*(p1[1]-p0[1])+6*s*t*(p2[1]-p1[1])+3*t*t*(p3[1]-p2[1])]}
+function aircraft(x,y,angle,s=1,a=1){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.fillStyle='#F7F6FA';ctx.shadowColor='#C2B6D3';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(31,0);ctx.lineTo(2,-4);ctx.lineTo(-18,-23);ctx.lineTo(-25,-23);ctx.lineTo(-12,-3);ctx.lineTo(-37,-9);ctx.lineTo(-40,-3);ctx.lineTo(-15,5);ctx.lineTo(-23,17);ctx.lineTo(-16,17);ctx.lineTo(2,6);ctx.closePath();ctx.fill();ctx.restore()}
+function airplaneExhaust(x,y,angle,scale=1,alpha=1){
+  if(alpha<=.001)return;
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.lineCap='round';
+  // Exhaust stays within 65px of the tail, with no persistent curve.
+  for(let i=0;i<2;i++){
+    const yoff=i===0?3:-4;
+    const gradient=ctx.createLinearGradient(-110,0,-44,0);
+    gradient.addColorStop(0,'rgba(183,177,200,0)');
+    gradient.addColorStop(.65,'rgba(183,177,200,.36)');
+    gradient.addColorStop(1,'rgba(218,212,230,.73)');
+    ctx.strokeStyle=gradient;
+    ctx.lineWidth=i===0?1.8:1.05;
+    ctx.globalAlpha=alpha*(i===0?1:.4);
+    ctx.beginPath();ctx.moveTo(-110,yoff+2);ctx.lineTo(-44,yoff);ctx.stroke();
+  }
+  ctx.restore();
+}
+function planeTail(u,p0,p1,p2,p3,col='#B7B1C8',alpha=.65){
+  // The line is attached behind the moving airplane, never accumulated on the canvas.
+  const front=Math.max(0,u-.023),back=Math.max(0,front-.14);
+  if(front<=0||alpha<=.001)return;
+  const parts=28;
+  for(let i=0;i<parts;i++){
+    const a=back+(front-back)*i/parts;
+    const b=back+(front-back)*(i+1)/parts;
+    const start=cubic(p0,p1,p2,p3,a),end=cubic(p0,p1,p2,p3,b);
+    const fade=Math.pow((i+.5)/parts,1.5);
+    line(start[0],start[1],end[0],end[1],col,1.7,alpha*fade);
+  }
+}
+function planePath(u,p0,p1,p2,p3,col='#BBB6CC',alpha=.6){let pts=Math.max(2,Math.ceil(u*95));ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=alpha;ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=pts;i++){let [x,y]=cubic(p0,p1,p2,p3,u*i/pts);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}
+function hint(s){tx(s,83,610,13,500,C.soft)}
+function draw0(l,d,s){
+  const p=l*(3/d);
+  drawBg(1);
+  // Scene 01: centered hero typography; no underline or decorative frame rules.
+  // Normalize line breaks so previous localStorage edits also display as one title.
+  const title=String(s.title||'SOCIAL JETLAG').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
+  const titleReveal=appear(p,.12,.95);
+  const subReveal=appear(p,.88,.62);
+  const nominalSize=122;
+  ctx.save();
+  ctx.font=font(nominalSize,800);
+  const measured=ctx.measureText(title).width;
+  ctx.restore();
+  const fittedSize=nominalSize*Math.min(1,1100/Math.max(1,measured));
+  tx(title,640,366+(1-titleReveal)*27,fittedSize,800,C.white,{alpha:titleReveal,align:'center'});
+  tx(s.subtitle,640,449+(1-subReveal)*14,27,400,C.muted,{alpha:subReveal,align:'center'});
+}
+function draw1(l,d,s){
+  const p=l*(3/d);drawBg(2);frameMarks(2);
+  tx(s.eyebrow,640,163,14,600,C.muted,{alpha:appear(p,.4,.35),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,296,64,700,C.white,p,.35,.55);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,444,126,800,project.accent,p,.83,.65);
+  tx(s.subtitle,640,535,24,500,C.muted,{alpha:appear(p,1.4,.6),align:'center',maxWidth:1140});
+}
+
+function draw2(l,d,s){
+  const p=l*(4/d);drawBg(3);frameMarks(3);
+  tx(s.eyebrow,640,114,13,550,C.muted,{alpha:appear(p,.2,.5),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,205,60,750,C.white,p,.2,.7);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,318,90,850,project.accent,p,.75,.9);
+  tx(s.subtitle,640,391,21,500,C.muted,{alpha:appear(p,1.6,.6),align:'center'});
+  const a=appear(p,1.65,.6);
+  line(430,518,990,518,'#343640',11,a);line(430,588,990,588,'#343640',11,a);
+  tx('평일',342,526,20,500,C.muted,{alpha:a,align:'center'});
+  tx('주말',342,596,20,500,C.muted,{alpha:a,align:'center'});
+  line(460,518,796,518,C.mint,13,a);
+  const dx=94*easeInOut((p-1.96)/1.2);line(460+dx,588,796+dx,588,'#F4F0F5',13,a);
+  const h=project.planeCurve/100;
+  const p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];
+  const u=easeInOut((p-.40)/3.25);
+  const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+  const angle=Math.atan2(dv[1],dv[0]);
+  // Only a tiny gradient exhaust is drawn in the plane's local coordinates.
+  // No flight-path geometry is drawn in scene 03.
+  const flightAlpha=Math.min(1,appear(p,.15,.4));
+  airplaneExhaust(xy[0],xy[1],angle,.9,flightAlpha*(1-smooth((p-3.35)/.5)));
+  aircraft(xy[0],xy[1],angle,.9,flightAlpha);
+  ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35));
+}
+
+function draw3(l,d,s){
+  const p=l*(4/d);drawBg(4);frameMarks(4);
+  tx(s.eyebrow,640,167,15,600,C.muted,{alpha:appear(p,.35,.5),align:'center'});
+  const count=Math.round(48621*easeOut((p-.45)/1.6));
+  const final=(s.title||'48,621').replace(/[^0-9]/g,'');
+  const display=final==='48621'?count.toLocaleString('en-US'):s.title;
+  tx(display,640,393,174,800,C.white,{alpha:appear(p,.25,.6),align:'center',maxWidth:1080});
+  tx(s.subtitle,640,479,54,700,project.accent,{alpha:appear(p,1.55,.5),align:'center'});
+  tx('통계청 생활시간조사 2024',640,564,21,450,C.muted,{alpha:appear(p,2,.5),align:'center'});
+  const q=appear(p,2.15,1.3);
+  for(let i=0;i<67;i++){
+    const theta=i*2.39996,r=Math.sqrt(i/67)*130;
+    const x=1090+Math.cos(theta)*r*q,y=357+Math.sin(theta)*r*q;
+    rect(x,y,2.5,2.5,i%3===0?C.pink:i%3===1?C.mint:C.lav,.5*q,1);
+  }
+}
+
+function draw4(l,d,s){
+  const p=l*(7.5/d);
+  // Keep the film visible below the transparent canvas.
+  ctx.clearRect(0,0,W,H);
+  const titleAlpha=span(p,.2,7.2,.6);
+  tx(s.eyebrow,640,100,13,600,C.muted,{alpha:titleAlpha,align:'center'});
+  multiline(s.title,640,173,59,780,C.white,{alpha:titleAlpha,shadow:true,align:'center',lineHeight:72});
+  tx(s.subtitle,640,296,20,450,C.muted,{alpha:span(p,.65,5.7,.6),align:'center'});
+  const u=easeInOut((p-.2)/1.75);
+  const p0=[90,610],p1=[285,520],p2=[530,180],p3=[640,360];
+  if(p<2.25){
+    planePath(u,p0,p1,p2,p3,'#CBC5D1',.65);
+    const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+    aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.72,1);
+  }
+  const progress=easeInOut((p-1.8)/project.portalTime);
+  ellipse(640,360,12+progress*466,project.accent,1.2,(1-progress)*.9);
+  ctx.save();ctx.globalAlpha=(1-progress)*.62;
+  ellipse(640,360,20+progress*468,C.lav,1,.8);ctx.restore();
+}
+
+function draw5(l,d,s){
+  const p=l*(8/d);ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.fillStyle='#000000B8';ctx.fillRect(0,0,W,158);ctx.restore();
+  tx(s.eyebrow,640,51,13,600,C.muted,{alpha:appear(p,.05,.5),align:'center'});
+  tx(s.title,640,108,41,750,C.white,{alpha:appear(p,.26,.65),align:'center'});
+  tx(s.subtitle,640,142,18,450,C.muted,{alpha:appear(p,.48,.65),align:'center'});
+  const idx=Math.min(2,Math.floor(p/2.6));
+  const ages=['10대','20대','30대'],wp=appear(p,.6,.6);
+  rect(504,591,272,59,'#0D0E12',.9,5);
+  tx(ages[idx]+'   /   SLEEP TERRAIN',640,629,21,650,idx===0?C.lav:idx===1?C.pink:C.mint,{alpha:wp,align:'center'});
+  for(let i=0;i<3;i++)rect(508+i*89,661,70,3,i===idx?project.accent:'#404049',.9);
+}
+
+function arc(x,y,r,start,angle,color,width,alpha=1){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,start,start+angle);ctx.stroke();ctx.restore()}
+function draw6(l,d,s){
+  const p=l*(4.5/d);drawBg(7);frameMarks(7);
+  tx(s.eyebrow,640,118,13,600,C.muted,{align:'center'});
+  multiline(s.title,640,186,53,780,C.white,{alpha:appear(p,.12,.5),align:'center',lineHeight:61});
+  const stages=[{label:'거의 같음',num:'+2분',a:4.10,b:3.48},{label:'보통',num:'+21분',a:4.60,b:4.01},{label:'큼',num:'+77분',a:5.37,b:5.01}];
+  const v=p<1.5?0:p<3?1:2;
+  const transfer=p<1.5?0:p<3?smooth((p-1.5)/.28):smooth((p-3)/.28);
+  const prev=Math.max(v-1,0);
+  const a=v===0?stages[0].a:lerp(stages[prev].a,stages[v].a,transfer);
+  const b=v===0?stages[0].b:lerp(stages[prev].b,stages[v].b,transfer);
+  const cx=646,cy=420;
+  arc(cx,cy,124,-Math.PI/2,Math.PI*2,'#2D2D34',17);
+  arc(cx,cy,98,-Math.PI/2,Math.PI*2,'#323239',13);
+  arc(cx,cy,124,-Math.PI/2,a,C.mint,16);
+  arc(cx,cy,98,-Math.PI/2,b,C.white,12);
+  tx(stages[v].num,cx,cy+19,68,750,project.accent,{align:'center'});
+  tx(stages[v].label,cx,cy-38,20,500,C.muted,{align:'center'});
+  const names=['거의 같음','보통','큼'];
+  for(let i=0;i<3;i++){const x=473+i*170;rect(x,599,140,35,i===v?'#263E37':'#1B1B22',1,17);tx(names[i],x+70,622,17,600,i===v?project.accent:C.muted,{align:'center'});}
+}
+
+function draw7(l,d,s){
+  const p=l*(5/d);drawBg(8);frameMarks(8);
+  tx(s.eyebrow,640,116,13,600,C.muted,{alpha:appear(p,.1,.6),align:'center'});
+  multiline(s.title,640,184,53,800,C.white,{alpha:appear(p,.2,.7),align:'center',lineHeight:61});
+  const a=appear(p,.75,.6);
+  ctx.save();ctx.globalAlpha=a;rect(81,364,1114,243,'#14151A',1,13);
+  const vals=[['연령대','20대'],['직업','학생'],['평일','23:30 – 07:10'],['주말','01:00 – 09:20']];
+  const widths=[215,215,288,288];let x=119;
+  for(let i=0;i<4;i++){
+    const ww=widths[i],cx=x+ww/2;
+    tx(vals[i][0],cx,429,17,500,C.muted,{align:'center'});
+    tx(vals[i][1],cx,493,i<2?34:27,650,C.white,{align:'center',maxWidth:ww-16});
+    if(i!==3)line(x+ww+8,392,x+ww+8,564,'#32323B',1);
+    x+=ww+15;
+  }
+  ctx.restore();
+  const click=appear(p,1.8,.42);rect(433,631,404,66,project.accent,.5+.5*click,32);
+  tx(p<2.52?'비슷한 수면 찾기':'탐색 중…',635,674,26,700,'#122019',{align:'center'});
+  if(p>2.65){
+    const prog=easeInOut((p-2.65)/2.2);
+    rect(0,0,W,H,'#050507',prog*.9);
+    ellipse(640,360,28+prog*280,project.accent,2,.95*prog);
+    tx('LOCATING YOUR SLEEP PATTERN',640,597,16,600,C.muted,{align:'center',alpha:prog});
+  }
+}
+
+function draw8(l,d,s){
+  const p=l*(4/d);drawBg(9);frameMarks(9);
+  tx(s.eyebrow,640,158,14,600,C.muted,{alpha:appear(p,.28,.5),align:'center'});
+  const lines=String(s.title||'').split('\n');
+  reveal(lines[0]||'',640,332,78,780,C.white,p,.38,.8);
+  if(lines.length>1)reveal(lines.slice(1).join(' '),640,468,99,820,project.accent,p,1.25,.8);
+  tx(s.subtitle,640,573,26,460,C.muted,{alpha:appear(p,2.1,.55),align:'center'});
+}
+
+function draw9(l,d,s){
+  const p=l*(3/d);drawBg(10);
+  const words=String(s.title||'SOCIAL JETLAG').trim().split(/\s+/);
+  tx(words[0]||'',640,301,159,800,C.white,{alpha:appear(p,.18,.9),align:'center',maxWidth:1110});
+  if(words.length>1)tx(words.slice(1).join(' '),640,461,157,800,C.white,{alpha:appear(p,.55,.75),align:'center',maxWidth:1110});
+  tx(s.subtitle,640,553,30,450,C.muted,{alpha:appear(p,1.35,.6),align:'center'});
+  tx('평일과 주말 사이, 어긋나는 수면의 리듬',640,613,17,500,C.soft,{alpha:appear(p,1.85,.5),align:'center'});
+  tx('SLEEP ATLAS  /  2024',640,676,12,550,C.muted,{alpha:appear(p,2.0,.45),align:'center'});
+}
+
+const drawScene=[draw0,draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8,draw9];
+function videoSync(video, active, target, rate){if(!active){if(!video.paused)video.pause();video.style.opacity='0';return}video.style.opacity='1';const d=Number.isFinite(video.duration)?video.duration:999;const to=clamp(target,0,Math.max(0,d-.05));try{video.playbackRate=rate;if(!playing || Math.abs(video.currentTime-to)>.38){if(Math.abs(video.currentTime-to)>.055)video.currentTime=to;}if(playing&&video.paused)video.play().catch(()=>{});if(!playing&&!video.paused)video.pause()}catch{}}
+function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=starts()[idx],local=clamp(at-st,0,sc.duration);ctx.clearRect(0,0,W,H);ctx.save();
+  // When paused at the very beginning, show a readable opening still instead of an empty black frame.
+  // Playback continues to render from true t=0, preserving the requested title fade-in.
+  const openingPreview=(!playing && idx===0 && local<.02);
+  drawScene[idx](openingPreview?Math.min(1.85,sc.duration*.65):local,sc.duration,sc);
+  ctx.restore();const isGlobe=idx===4,isAge=idx===5;let scene5p=local*(7.5/sc.duration);let rad=easeInOut((scene5p-1.8)/project.portalTime);globe.style.clipPath=`circle(${Math.max(.01,rad*79)}% at 50% 50%)`;age.style.clipPath='none';videoSync(globe,isGlobe,Math.max(0,(scene5p-1.0)*.86),speed*.86*7.5/sc.duration);videoSync(age,isAge,local*(8/sc.duration),speed*8/sc.duration);if(currentIndex!==idx){currentIndex=idx;updateSceneUI(idx,false)}let pr=duration>0?at/duration:0;$('timelineNeedle').style.left=(pr*100)+'%';$('scrub').value=at;$('timecode').innerHTML=formatted(at)+' <span>/ '+formatted(duration)+'</span>'}
+function play(){if(time>=duration-.01)time=0;playing=true;lastFrame=0;$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
+function pause(){playing=false;lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause()}
+function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();if(playing)requestAnimationFrame(loopFrame)}
+function seek(to){time=clamp(to,0,duration);needsSync=true;render()}
+function sceneStart(i){return starts()[clamp(i,0,9)]}
+function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true)});parent.append(card)})}
+function buildTimeline(){const bar=$('timelineSegments');bar.innerHTML='';project.scenes.forEach((sc,i)=>{const part=document.createElement('div');part.className='timeline-segment';part.dataset.index=i;part.dataset.media=(i===4||i===5)?'video':'canvas';part.style.flex=`${sc.duration} 1 0`;part.innerHTML=`<span class="seg-name">${sc.id} · ${escapeHTML(sc.short)}</span><span class="seg-time">${sc.duration.toFixed(1)}s</span>`;bar.append(part)});duration=totalDuration();$('scrub').max=duration;$('headerDuration').textContent=duration.toFixed(1)+'s';$('timelineTicks').innerHTML=`<span>00:00</span><span>${formatted(duration)}</span>`}
+function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateSceneUI(i,full){const sc=project.scenes[i];$('currentSceneName').textContent=sc.id+' · '+sc.short;$('sceneNo').textContent=sc.id+' / 10';$('inspectorSceneTitle').textContent=sc.name;$('inspectorSummary').textContent=sc.description;document.querySelectorAll('.scene-card').forEach((e,j)=>e.classList.toggle('active',i===j));document.querySelectorAll('.timeline-segment').forEach((e,j)=>e.classList.toggle('active',i===j));if(full || document.activeElement!==$('editTitle'))$('editTitle').value=sc.title;if(full || document.activeElement!==$('editSubtitle'))$('editSubtitle').value=sc.subtitle;if(full || document.activeElement!==$('editEyebrow'))$('editEyebrow').value=sc.eyebrow;$('editDuration').value=sc.duration;$('durationValue').textContent=sc.duration.toFixed(1)+'s';$('portalSettings').hidden=i!==4;$('planeSettings').hidden=i!==2;}
+function refreshProject(keepTime=true){duration=totalDuration();buildSceneList();buildTimeline();seek(keepTime?Math.min(time,duration):0);updateSceneUI(whichScene(time),true);saveProject()}
+function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+function bindEditor(){['editTitle','editSubtitle','editEyebrow'].forEach(id=>{$(id).addEventListener('input',()=>{let idx=whichScene(time),key=id==='editTitle'?'title':id==='editSubtitle'?'subtitle':'eyebrow';project.scenes[idx][key]=$(id).value;saveProject();render()})});$('editDuration').addEventListener('input',()=>{pause();let idx=whichScene(time),sc=project.scenes[idx],oldStart=sceneStart(idx),local=time-oldStart;sc.duration=Number($('editDuration').value);refreshProject(false);seek(oldStart+Math.min(local,sc.duration));$('durationValue').textContent=sc.duration.toFixed(1)+'s'});$('typeScale').value=project.typeScale;$('typeScaleValue').textContent=project.typeScale+'%';$('typeScale').addEventListener('input',()=>{project.typeScale=Number($('typeScale').value);$('typeScaleValue').textContent=project.typeScale+'%';saveProject();render()});$('portalTime').value=project.portalTime;$('portalValue').textContent=project.portalTime.toFixed(1)+'s';$('portalTime').addEventListener('input',()=>{project.portalTime=Number($('portalTime').value);$('portalValue').textContent=project.portalTime.toFixed(1)+'s';saveProject();render()});$('planeCurve').value=project.planeCurve;$('planeValue').textContent=project.planeCurve+'%';$('planeCurve').addEventListener('input',()=>{project.planeCurve=Number($('planeCurve').value);$('planeValue').textContent=project.planeCurve+'%';saveProject();render()});document.querySelectorAll('#palettePicker button').forEach(btn=>{btn.addEventListener('click',()=>{project.accent=btn.dataset.color;updatePalette();saveProject();render()})});updatePalette();}
+function updatePalette(){document.querySelectorAll('#palettePicker button').forEach(btn=>btn.classList.toggle('selected',btn.dataset.color.toLowerCase()===project.accent.toLowerCase()));document.documentElement.style.setProperty('--accent',project.accent)}
+function bindPlayer(){$('playToggle').addEventListener('click',()=>playing?pause():play());$('stagePlayOverlay').parentElement.addEventListener('click',()=>playing?pause():play());$('goStart').addEventListener('click',()=>{pause();seek(0)});$('stepBack').addEventListener('click',()=>{pause();let i=whichScene(time),st=sceneStart(i);seek(time>st+.35?st:sceneStart(i-1))});$('stepForward').addEventListener('click',()=>{pause();seek(sceneStart(whichScene(time)+1))});$('scrub').addEventListener('input',()=>{pause();seek(Number($('scrub').value))});$('playbackSpeed').addEventListener('change',()=>{speed=Number($('playbackSpeed').value)});$('loopEnabled').addEventListener('change',()=>{loop=$('loopEnabled').checked});$('toggleGrid').addEventListener('click',()=>{$('guideLines').classList.toggle('show');$('toggleGrid').classList.toggle('active')});$('fullscreen').addEventListener('click',()=>{const el=$('playerStage');if(document.fullscreenElement){document.exitFullscreen()}else{el.requestFullscreen?.()}});document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();playing?pause():play()}else if(e.code==='ArrowRight'){e.preventDefault();pause();seek(sceneStart(whichScene(time)+1))}else if(e.code==='ArrowLeft'){e.preventDefault();pause();seek(sceneStart(whichScene(time)-1))}})}
+function bindStorage(){$('saveJson').addEventListener('click',()=>{const content=JSON.stringify(project,null,2),blob=new Blob([content],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SOCIAL_JETLAG_motion_settings.json';a.click();URL.revokeObjectURL(url);toast('현재 설정을 JSON으로 저장했어요')});$('loadJson').addEventListener('click',()=>$('jsonFile').click());$('jsonFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{let p=JSON.parse(await file.text());if(!Array.isArray(p.scenes)||p.scenes.length!==10)throw Error('올바른 Motion Studio 설정 파일이 아닙니다');project={...copy(DEFAULT_PROJECT),...p,scenes:p.scenes.map((s,i)=>({...copy(DEFAULT_PROJECT.scenes[i]),...s}))};pause();refreshProject(false);$('typeScale').value=project.typeScale;$('typeScaleValue').textContent=project.typeScale+'%';$('portalTime').value=project.portalTime;$('portalValue').textContent=Number(project.portalTime).toFixed(1)+'s';$('planeCurve').value=project.planeCurve;$('planeValue').textContent=project.planeCurve+'%';updatePalette();toast('설정을 불러왔어요')}catch(err){toast('설정 파일을 읽지 못했어요')}});$('resetProject').addEventListener('click',()=>{if(!confirm('모든 텍스트와 시간 설정을 기본값으로 되돌릴까요?'))return;project=copy(DEFAULT_PROJECT);pause();refreshProject(false);$('typeScale').value=100;$('typeScaleValue').textContent='100%';$('portalTime').value=2.8;$('portalValue').textContent='2.8s';$('planeCurve').value=100;$('planeValue').textContent='100%';updatePalette();toast('기본 설정으로 되돌렸어요')})}
+function init(){buildSceneList();buildTimeline();bindEditor();bindPlayer();bindStorage();seek(0);updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};}
+try { init(); document.documentElement.classList.add('motion-ready'); } catch (error) { console.error('Motion Studio startup error:', error); const notice=document.getElementById('startupNotice'); if(notice){notice.hidden=false; notice.textContent='미리보기를 불러오지 못했습니다. 새로고침하거나 오류 정보를 공유해 주세요.';} }
