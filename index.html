@@ -61,7 +61,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V24<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V25<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -309,34 +309,114 @@ function draw1(l,d,s){
 }
 
 function draw2(l,d,s){
-  const p=l*(4/d);drawBg(3);
-  // Draw moving aircraft first so the headline always sits on top.
+  const p=l*(4/d);
+  drawBg(3);
+
+  // Keep the existing left-to-right aircraft motion. It fully exits the canvas.
   const h=project.planeCurve/100;
-  // Fly all the way from beyond the left edge to beyond the right edge.
-  // Using an off-screen endpoint ensures neither the plane nor its exhaust stays visible.
   const p0=[-165,612],p1=[280,500-190*(h-1)],p2=[845,110-180*(h-1)],p3=[1490,210];
-  const u=clamp((p-.18)/3.20);
+  const flightU=clamp((p-.18)/3.20);
   if(p>=.18 && p<3.38){
-    const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+    const xy=cubic(p0,p1,p2,p3,flightU),dv=deriv(p0,p1,p2,p3,flightU);
     const angle=Math.atan2(dv[1],dv[0]);
-    // Exhaust is attached to the moving aircraft; never draw a lingering route or endpoint dot.
     airplaneExhaust(xy[0],xy[1],angle,.9,1);
     aircraft(xy[0],xy[1],angle,.9,1);
   }
+
   frameMarks(3);
   tx(s.eyebrow,640,114,13,550,C.muted,{alpha:appear(p,.2,.5),align:'center'});
   const lines=String(s.title||'').split('\n');
   reveal(lines[0]||'',640,205,60,750,C.white,p,.2,.7);
   if(lines.length>1)reveal(lines.slice(1).join(' '),640,318,90,850,project.accent,p,.75,.9);
   tx(s.subtitle,640,391,21,500,C.muted,{alpha:appear(p,1.6,.6),align:'center'});
-  const a=appear(p,1.65,.6);
-  line(430,518,990,518,'#343640',11,a);line(430,588,990,588,'#343640',11,a);
-  tx('평일',342,526,20,500,C.muted,{alpha:a,align:'center'});
-  tx('주말',342,596,20,500,C.muted,{alpha:a,align:'center'});
-  line(460,518,796,518,C.mint,13,a);
-  const dx=94*easeInOut((p-1.96)/1.2);line(460+dx,588,796+dx,588,'#F4F0F5',13,a);
 
+  // SHIFTING TIMELINE
+  // Two identical sleep durations; the weekend interval moves right.
+  // The distance between the two midpoint markers visually explains social jetlag.
+  const weekdayY=478,weekendY=590,barH=15;
+  const trackX=342,trackW=704;
+  const weekdayX=411,weekendX=546,sleepW=390;
+  const weekdayMid=weekdayX+sleepW/2;
+  const weekendMid=weekendX+sleepW/2;
+  const trackAlpha=appear(p,.34,.48);
+  const wdIn=easeOut((p-.38)/.75);
+  const weIn=easeOut((p-1.05)/.68);
+  const dotIn=appear(p,1.78,.32);
+  const connectorIn=appear(p,2.28,.48);
+  const labelIn=appear(p,2.88,.42);
+
+  // Subtle tracks and time ticks provide structure without suggesting measured hours.
+  ctx.save();
+  ctx.globalAlpha=trackAlpha;
+  rect(trackX,weekdayY,trackW,barH,'#292B34',1,7);
+  rect(trackX,weekendY,trackW,barH,'#292B34',1,7);
+  for(let i=0;i<=8;i++){
+    const px=trackX+i*trackW/8;
+    line(px,weekdayY-9,px,weekdayY-5,'#50515D',1,.52);
+    line(px,weekendY+barH+5,px,weekendY+barH+9,'#50515D',1,.52);
+  }
+  ctx.restore();
+
+  tx('평일',267,weekdayY+13,22,650,C.muted,{alpha:trackAlpha,align:'right'});
+  tx('주말',267,weekendY+13,22,650,C.muted,{alpha:appear(p,1.02,.44),align:'right'});
+
+  // Weekday strip reveals first. The weekend strip starts in the same
+  // horizontal position, then slides right to expose the time shift.
+  ctx.save();
+  ctx.globalAlpha=wdIn;
+  rect(weekdayX,weekdayY,sleepW*wdIn,barH,project.accent,1,7);
+  ctx.restore();
+  const weekendSlide=easeInOut((p-1.13)/.65);
+  const weX=weekdayX+(weekendX-weekdayX)*weekendSlide;
+  ctx.save();
+  ctx.globalAlpha=weIn;
+  rect(weX,weekendY,sleepW,barH,'#EEEAF1',1,7);
+  ctx.restore();
+
+  // Fixed midpoint circles appear after each interval has settled.
+  if(dotIn>.001){
+    ctx.save();
+    ctx.globalAlpha=dotIn;
+    const circles=[
+      {x:weekdayMid,y:weekdayY+barH/2,color:'#0C1715'},
+      {x:weekendMid,y:weekendY+barH/2,color:'#14121A'}
+    ];
+    for(const c of circles){
+      ctx.beginPath();ctx.arc(c.x,c.y,7.7,0,Math.PI*2);
+      ctx.fillStyle=c.color;ctx.fill();
+      ctx.beginPath();ctx.arc(c.x,c.y,3.5,0,Math.PI*2);
+      ctx.fillStyle='#F9FAFC';ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Dashed midpoint projection lines and the measured-looking *gap*
+  // (no numeric hours are claimed).
+  if(connectorIn>.001){
+    ctx.save();
+    ctx.globalAlpha=connectorIn;
+    ctx.strokeStyle='#A7A4B3';ctx.lineWidth=1.5;
+    ctx.setLineDash([5,7]);
+    ctx.beginPath();
+    ctx.moveTo(weekdayMid,weekdayY+barH+9);
+    ctx.lineTo(weekdayMid,540);
+    ctx.moveTo(weekendMid,540);
+    ctx.lineTo(weekendMid,weekendY-9);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Animated connecting arrow points from weekday midpoint to weekend.
+    const gapProgress=easeOut((p-2.28)/.48);
+    const xEnd=weekdayMid+(weekendMid-weekdayMid)*gapProgress;
+    line(weekdayMid,540,xEnd,540,project.accent,2.4,1);
+    if(gapProgress>.92){
+      line(weekendMid-9,535,weekendMid,540,project.accent,2,1);
+      line(weekendMid-9,545,weekendMid,540,project.accent,2,1);
+    }
+    ctx.restore();
+  }
+  tx('SOCIAL JETLAG',855,550,20,800,project.accent,{alpha:labelIn,align:'center'});
 }
+
 // Scene 04 top-view mosaic: staggered, deterministic pixel reveals from opposite corners.
 function drawTopviewPixels(t){
   const size=21,gap=2,cols=Math.ceil(W/size),rows=Math.ceil(H/size);
