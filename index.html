@@ -57,7 +57,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V20<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V21<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -494,10 +494,8 @@ const drawScene=[draw0,draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8,draw9];
 
 function videoSync(video, active, target, rate){if(!active){if(!video.paused)video.pause();video.style.opacity='0';return}video.style.opacity='1';const d=Number.isFinite(video.duration)?video.duration:999;const to=clamp(target,0,Math.max(0,d-.05));try{video.playbackRate=rate;if(!playing || Math.abs(video.currentTime-to)>.38){if(Math.abs(video.currentTime-to)>.055)video.currentTime=to;}if(playing&&video.paused)video.play().catch(()=>{});if(!playing&&!video.paused)video.pause()}catch{}}
 function render(at=time){const idx=whichScene(at),sc=project.scenes[idx],st=starts()[idx],local=clamp(at-st,0,sc.duration);ctx.clearRect(0,0,W,H);ctx.save();
-  // When paused at the very beginning, show a readable opening still instead of an empty black frame.
-  // Playback continues to render from true t=0, preserving the requested title fade-in.
-  const openingPreview=(!playing && idx===0 && local<.02);
-  drawScene[idx](openingPreview?Math.min(1.85,sc.duration*.65):local,sc.duration,sc);
+  // Show the true frame when paused too, so the typing animation isn't concealed by a completed title still.
+  drawScene[idx](local,sc.duration,sc);
   ctx.restore();const isGlobe=idx===4,isAge=idx===5,isSearch=idx===6;
   let scene5p=local*(7.5/sc.duration),rad=easeInOut((scene5p-1.8)/project.portalTime);
   globe.style.clipPath=`circle(${Math.max(.01,rad*79)}% at 50% 50%)`;
@@ -511,7 +509,7 @@ function pause(){playing=false;lastFrame=0;$('playToggle').textContent='▶';$('
 function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true}else{time=duration;pause()}}}lastFrame=ms;render();if(playing)requestAnimationFrame(loopFrame)}
 function seek(to){time=clamp(to,0,duration);needsSync=true;render()}
 function sceneStart(i){return starts()[clamp(i,0,project.scenes.length-1)]}
-function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true)});parent.append(card)})}
+function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true);if(i===0||i===2)play()});parent.append(card)})}
 function buildTimeline(){const bar=$('timelineSegments');bar.innerHTML='';project.scenes.forEach((sc,i)=>{const part=document.createElement('div');part.className='timeline-segment';part.dataset.index=i;part.dataset.media=(i===4||i===5)?'video':'canvas';part.style.flex=`${sc.duration} 1 0`;part.innerHTML=`<span class="seg-name">${sc.id} · ${escapeHTML(sc.short)}</span><span class="seg-time">${sc.duration.toFixed(1)}s</span>`;bar.append(part)});duration=totalDuration();$('scrub').max=duration;$('headerDuration').textContent=duration.toFixed(1)+'s';$('timelineTicks').innerHTML=`<span>00:00</span><span>${formatted(duration)}</span>`}
 function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function updateSceneUI(i,full){const sc=project.scenes[i];$('currentSceneName').textContent=sc.id+' · '+sc.short;$('sceneNo').textContent=sc.id+' / '+project.scenes.length;$('inspectorSceneTitle').textContent=sc.name;$('inspectorSummary').textContent=sc.description;document.querySelectorAll('.scene-card').forEach((e,j)=>e.classList.toggle('active',i===j));document.querySelectorAll('.timeline-segment').forEach((e,j)=>e.classList.toggle('active',i===j));if(full || document.activeElement!==$('editTitle'))$('editTitle').value=sc.title;if(full || document.activeElement!==$('editSubtitle'))$('editSubtitle').value=sc.subtitle;if(full || document.activeElement!==$('editEyebrow'))$('editEyebrow').value=sc.eyebrow;$('editDuration').value=sc.duration;$('durationValue').textContent=sc.duration.toFixed(1)+'s';$('portalSettings').hidden=i!==4;$('planeSettings').hidden=i!==2;const videoPanel=$('scene8VideoSettings');if(videoPanel)videoPanel.hidden=i!==6;}
@@ -612,7 +610,7 @@ function init(){
     })
     .catch(error=>console.warn('Scene 08 using built-in video fallback:',error));
   buildSceneList();buildTimeline();bindEditor();bindPlayer();bindStorage();bindScene8VideoPicker();seek(0);
-  restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error));updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};}
+  restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error));updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};requestAnimationFrame(()=>play());}
 try { init(); document.documentElement.classList.add('motion-ready'); } catch (error) { console.error('Motion Studio startup error:', error); const notice=document.getElementById('startupNotice'); if(notice){notice.hidden=false; notice.textContent='미리보기를 불러오지 못했습니다. 새로고침하거나 오류 정보를 공유해 주세요.';} }
 </script>
 </body>
