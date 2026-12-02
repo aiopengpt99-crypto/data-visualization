@@ -120,7 +120,7 @@ const DEFAULT_PROJECT = {
   portalTime: 2.8,
   planeCurve: 100,
   scenes: [
-    {id:'01', name:'오프닝', short:'TITLE', duration:3, eyebrow:'INTRODUCTION  /  01', title:'SOCIAL\nJETLAG', subtitle:'reshape our natural rhythms', description:'브랜드 타이틀 / 타이포그래피 리빌'},
+    {id:'01', name:'오프닝', short:'TITLE', duration:3, eyebrow:'INTRODUCTION  /  01', title:'SOCIAL JETLAG', subtitle:'reshape our natural rhythms', description:'중앙 정렬 타이틀과 서브카피 / 장식 선 없음'},
     {id:'02', name:'월요일의 피곤함', short:'QUESTION', duration:3, eyebrow:'MONDAY MORNING', title:'우리는 왜 월요일에\n피곤할까?', subtitle:'금요일엔 늦게 자고, 월요일엔 일찍 일어나는 우리.', description:'질문이 순차 등장하고 핵심 단어를 강조'},
     {id:'03', name:'매주 겪는 시차', short:'FLIGHT', duration:4, eyebrow:'A SHIFT WITHOUT TRAVEL', title:'비행기를 타지 않아도,\n매주 겪는 시차', subtitle:'평일과 주말의 수면 중간 시각 차이', description:'비행기 곡선 이동 + 평일·주말 수면 구간'},
     {id:'04', name:'48,621개 기록', short:'DATA', duration:4, eyebrow:'2024  /  TIME USE SURVEY', title:'48,621', subtitle:'개의 수면 기록', description:'숫자 카운트업 / 데이터 소개'},
@@ -177,8 +177,23 @@ function cubic(p0,p1,p2,p3,t){let s=1-t;return [s*s*s*p0[0]+3*s*s*t*p1[0]+3*s*t*
 function deriv(p0,p1,p2,p3,t){let s=1-t;return [3*s*s*(p1[0]-p0[0])+6*s*t*(p2[0]-p1[0])+3*t*t*(p3[0]-p2[0]),3*s*s*(p1[1]-p0[1])+6*s*t*(p2[1]-p1[1])+3*t*t*(p3[1]-p2[1])]}
 function aircraft(x,y,angle,s=1,a=1){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.fillStyle='#F7F6FA';ctx.shadowColor='#C2B6D3';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(31,0);ctx.lineTo(2,-4);ctx.lineTo(-18,-23);ctx.lineTo(-25,-23);ctx.lineTo(-12,-3);ctx.lineTo(-37,-9);ctx.lineTo(-40,-3);ctx.lineTo(-15,5);ctx.lineTo(-23,17);ctx.lineTo(-16,17);ctx.lineTo(2,6);ctx.closePath();ctx.fill();ctx.restore()}
 function planePath(u,p0,p1,p2,p3,col='#BBB6CC',alpha=.6){let pts=Math.max(2,Math.ceil(u*95));ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=alpha;ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=pts;i++){let [x,y]=cubic(p0,p1,p2,p3,u*i/pts);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}
-function hint(s){tx(s,83,610,13,500,C.soft)}
-function draw0(l,d,s){const p=l*(3/d);drawBg(1);frameMarks(1);const words=(s.title||'SOCIAL\nJETLAG').split('\n');let a=words[0]||'',b=words[1]||'';reveal(a,90,286,154,800,C.white,p,.05,.74);reveal(b,330,458,155,800,C.white,p,.45,.8);const k=appear(p,1.15,.65);line(93,525,93+k*560,525,project.accent,2,.85);tx(s.subtitle,97,581,27,400,C.muted,{alpha:appear(p,1.25,.6)});tx(s.eyebrow,920,601,12,600,C.soft,{alpha:appear(p,1.5,.55)})}
+function hint(s){tx(s,83,610,13,500,C.sofunction draw0(l,d,s){
+  const p=l*(3/d);
+  drawBg(1);
+  // Scene 01: centered hero typography; no underline or decorative frame rules.
+  // Normalize line breaks so previous localStorage edits also display as one title.
+  const title=String(s.title||'SOCIAL JETLAG').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
+  const titleReveal=appear(p,.12,.95);
+  const subReveal=appear(p,.88,.62);
+  const nominalSize=122;
+  ctx.save();
+  ctx.font=font(nominalSize,800);
+  const measured=ctx.measureText(title).width;
+  ctx.restore();
+  const fittedSize=nominalSize*Math.min(1,1100/Math.max(1,measured));
+  tx(title,640,366+(1-titleReveal)*27,fittedSize,800,C.white,{alpha:titleReveal,align:'center'});
+  tx(s.subtitle,640,449+(1-subReveal)*14,27,400,C.muted,{alpha:subReveal,align:'center'});
+}5)})}
 function draw1(l,d,s){const p=l*(3/d);drawBg(2);frameMarks(2);tx(s.eyebrow,92,172,14,600,C.muted,{alpha:appear(p,.4,.35)});let [a,b]=String(s.title).split('\n');reveal(a||'',91,284,62,700,C.white,p,.35,.55);reveal(b||'',89,451,148,800,project.accent,p,.83,.65);line(94,498,94+appear(p,1.35,.65)*425,498,C.pink,2.5,.92);let alpha=appear(p,1.4,.6);tx(s.subtitle,834,555,24,500,C.muted,{alpha,maxWidth:375})}
 function draw2(l,d,s){const p=l*(4/d);drawBg(3);frameMarks(3);tx(s.eyebrow,92,161,13,550,C.muted,{alpha:appear(p,.2,.5)});const lines=String(s.title).split('\n');reveal(lines[0]||'',89,233,61,750,C.white,p,.2,.7);reveal(lines[1]||'',90,356,99,850,project.accent,p,.75,.9);tx(s.subtitle,96,484,20,500,C.muted,{alpha:appear(p,1.6,.6)});const a=appear(p,1.65,.6);line(320,541,1052,541,'#343640',11,a);line(320,607,1052,607,'#343640',11,a);tx('평일',119,548,20,500,C.muted,{alpha:a});tx('주말',119,614,20,500,C.muted,{alpha:a});line(370,541,772,541,C.mint,13,a);let dx=94*easeInOut((p-1.96)/1.2);line(370+dx,607,772+dx,607,'#F4F0F5',13,a);const h=project.planeCurve/100;let p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];let u=easeInOut((p-.40)/3.25);planePath(u,p0,p1,p2,p3,'#B7B1C8',.67);let xy=cubic(p0,p1,p2,p3,u), dv=deriv(p0,p1,p2,p3,u);aircraft(xy[0],xy[1],Math.atan2(dv[1],dv[0]),.9,Math.min(1,appear(p,.15,.4)));ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35))}
 function draw3(l,d,s){const p=l*(4/d);drawBg(4);frameMarks(4);tx(s.eyebrow,100,180,15,600,C.muted,{alpha:appear(p,.35,.5)});const count=Math.round(48621*easeOut((p-.45)/1.6));const final=(s.title||'48,621').replace(/[^0-9]/g,'');const display=final==='48621'?count.toLocaleString('en-US'):s.title;tx(display,90,422,184,800,C.white,{alpha:appear(p,.25,.6)});tx(s.subtitle,103,513,54,700,project.accent,{alpha:appear(p,1.55,.5)});tx('통계청 생활시간조사 2024',100,595,21,450,C.muted,{alpha:appear(p,2,.5)});let q=appear(p,2.15,1.3);for(let i=0;i<67;i++){const theta=i*2.39996,r=Math.sqrt(i/67)*157;const x=1020+Math.cos(theta)*r*q,y=366+Math.sin(theta)*r*q;rect(x,y,2.5,2.5,i%3===0?C.pink:i%3===1?C.mint:C.lav,.5*q,1)} }
