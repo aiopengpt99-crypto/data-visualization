@@ -903,11 +903,13 @@ async function sjStartMovieExport(){
   sjExportMessage('배경음악과 영상 인코더 준비 중…',0);
   $('exportMovie').disabled=true;
   let audioContext;
+  let audioFailure=false;
   try{
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     // Resume now while the event still has a user activation.
     await audioContext.resume();
-    const buffer=await sjExportAudioBuffer(audioContext);
+    let buffer;
+    try{buffer=await sjExportAudioBuffer(audioContext)}catch(error){audioFailure=true;throw error;}
     const old={oldTime:time,wasPlaying:playing,oldSpeed:speed,oldLoop:loop,oldAudioEnabled:sjAudioEnabled,oldWidth:canvas.width,oldHeight:canvas.height};
     pause();
     sjAudioEnabled=false;
@@ -977,7 +979,7 @@ async function sjStartMovieExport(){
       if(audioContext)audioContext.close().catch(()=>{});
       $('exportMovie').disabled=false;
     }
-    if(!sjExportMusicFile){
+    if(audioFailure&&!sjExportMusicFile){
       $('exportAudioHelp').hidden=false;
       sjExportMessage('무료 BGM 파일을 한 번 선택하면 음악까지 포함해서 내보낼 수 있어요.');
     }else{
@@ -1019,7 +1021,7 @@ function sjBindMovieExport(){
       sjMusic.load();
       sjExportMessage('선택한 BGM: '+file.name+' · 내보내기를 다시 시작해요.');
       sjStartMovieExport();
-    }else sjExportMessage('MP3 등 오디오 파일을 선택해 주세요.');
+    }else{sjExportMusicFile=null;sjExportMessage('MP3 등 오디오 파일을 선택해 주세요.');}
   });
 }
 
