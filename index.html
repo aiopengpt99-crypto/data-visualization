@@ -20,6 +20,10 @@
 
 .opening-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#050507;color:#F6F5F8;pointer-events:none;gap:24px;text-align:center;z-index:1}.opening-wordmark{font-weight:800;letter-spacing:-.055em;font-size:clamp(36px,5vw,78px)}.opening-subtitle{font-size:clamp(13px,1.8vw,18px);color:#AAA6B0}.motion-ready .opening-fallback{display:none}.startup-notice{position:fixed;bottom:18px;right:18px;padding:14px 20px;border:1px solid #D76B84;color:#FFF;background:#351D27;border-radius:12px;z-index:9999;max-width:400px}.startup-notice[hidden]{display:none}\n.player-stage #videoSearch{position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;z-index:1;opacity:0}\n/* Scene 05 / 06: one fixed, centered zoom for matching large globes. */\n.player-stage #videoGlobe,.player-stage #videoAge{transform:scale(1.4);transform-origin:50% 50%;object-position:50% 50%;}
 .scene8-video-hint{font-size:11px;color:#A8ABB8;line-height:1.6;margin:10px 0 14px}.scene8-upload-button{width:100%;padding:12px}
+/* Newly uploaded AE clips keep their native proportions; don't inherit the old 140% demo zoom. */
+.player-stage #videoGlobe[data-studio-clip="true"],
+.player-stage #videoAge[data-studio-clip="true"],
+.player-stage #videoSearch[data-studio-clip="true"]{left:0;top:0;width:100%;height:100%;transform:none;object-fit:contain;object-position:center}
 .player-stage canvas{z-index:3}\n</style>
 </head>
 <body>
@@ -57,7 +61,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V22<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V23<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
