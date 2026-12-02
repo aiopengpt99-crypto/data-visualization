@@ -25,20 +25,6 @@
 .player-stage #videoAge[data-studio-clip="true"],
 .player-stage #videoSearch[data-studio-clip="true"]{left:0;top:0;width:100%;height:100%;transform:none;object-fit:contain;object-position:center}
 .player-stage canvas{z-index:3}\n
-/* Export directly from the animated scene and source clips (no screen recording software). */
-.export-dialog[hidden]{display:none}
-.export-dialog{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
-.export-dialog-panel{width:min(100%,530px);border:1px solid #454751;border-radius:16px;background:#1B1D25;padding:27px 30px;color:#F5F6FA;box-shadow:0 24px 100px #000a}
-.export-dialog-panel h2{margin:0 0 13px;font-size:20px;letter-spacing:-.03em}
-.export-dialog-panel p{font-size:13px;line-height:1.85;color:#BEC0CC;margin:8px 0}
-.export-dialog-panel a{color:#B8E8DB}
-.export-dialog-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:19px}
-.export-dialog-actions .top-btn{padding:11px 17px}
-.export-status{min-height:26px;font-size:13px;color:#B8E8DB;line-height:1.7;margin:12px 0}
-.export-progress{width:100%;height:6px;overflow:hidden;border-radius:5px;background:#34353F;display:block;margin-top:14px}
-.export-progress::-webkit-progress-bar{background:#34353F}.export-progress::-webkit-progress-value{background:#B8E8DB}
-@media(max-width:760px){#exportMovie{font-size:11px;padding:8px}.export-dialog-panel{padding:18px}}
-
 </style>
 </head>
 <body>
@@ -52,7 +38,7 @@
     <div class="header-actions">
       <a class="ghost-link" href="https://y-eonee.github.io/DataVisualizationDesign/main/atlas.html" target="_blank" rel="noopener noreferrer" title="실제 팀 웹사이트 열기">원본 시각화 <span aria-hidden="true">↗</span></a>
       <button class="top-btn" id="resetProject" title="모든 수정값을 기본 설정으로 되돌립니다">초기화</button>
-      <button class="top-btn primary" id="exportMovie" type="button" title="1920×1080 / 60fps · 배경음악 포함 영상 파일로 저장">↓ 동영상 내보내기</button><button class="top-btn" id="saveJson"><span aria-hidden="true">↓</span> 설정 저장</button>
+      <button class="top-btn" id="saveJson"><span aria-hidden="true">↓</span> 설정 저장</button>
     </div>
   </header>
 
@@ -130,23 +116,6 @@
         <div class="inspector-tip"><strong>작업 팁</strong><p>화면은 코드로 실시간 생성되고, 실제 3D 구는 녹화 영상으로 들어가 있어요. 변경한 설정을 <b>JSON으로 저장</b>하면 나중에도 이어서 편집할 수 있어요.</p></div>
       </div>
     </aside>
-  </div>
-</div>
-
-<div id="exportDialog" class="export-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle">
-  <div class="export-dialog-panel">
-    <h2 id="exportDialogTitle">SOCIAL JETLAG · 동영상 내보내기</h2>
-    <p>화면을 녹화하는 대신 모든 장면과 BGM을 직접 합성해 저장해요. 해상도 1920 × 1080 / 최대 60fps.</p>
-    <div id="exportStatus" class="export-status" aria-live="polite">내보내기를 준비하고 있어요.</div>
-    <progress id="exportProgress" class="export-progress" max="100" value="0"></progress>
-    <div id="exportAudioHelp" hidden>
-      <p>음원 사이트의 외부 접근 제한으로 자동으로 BGM을 가져올 수 없어요. <strong>Valley Sunset</strong> MP3를 무료로 다운로드한 뒤, 아래에서 한 번 선택하면 음악까지 포함해 저장돼요.</p>
-      <p><a href="https://mixkit.co/free-stock-music/ambient/" target="_blank" rel="noopener noreferrer">Mixkit에서 Valley Sunset 무료 다운로드</a></p>
-      <input id="exportMusicFile" type="file" accept="audio/*,.mp3" aria-label="BGM 음원 파일 선택">
-    </div>
-    <div class="export-dialog-actions">
-      <button class="top-btn" type="button" id="exportCancel">닫기 / 취소</button>
-    </div>
   </div>
 </div>
 
@@ -664,7 +633,7 @@ function sjBindAudio(){
 
 function play(){if(time>=duration-.01)time=0;playing=true;lastFrame=0;sjAudioStart();$('playToggle').textContent='Ⅱ';$('playToggle').setAttribute('aria-label','일시정지');requestAnimationFrame(loopFrame)}
 function pause(){playing=false;sjMusic.pause();lastFrame=0;$('playToggle').textContent='▶';$('playToggle').setAttribute('aria-label','재생');globe.pause();age.pause();searchMovie.pause()}
-function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true;sjSyncAudio()}else{time=duration;pause()}}}lastFrame=ms;render();sjAudioTick();sjExportTick();if(playing)requestAnimationFrame(loopFrame)}
+function loopFrame(ms){if(!playing)return;if(lastFrame){const dt=Math.min((ms-lastFrame)/1000,.07);time+=dt*speed;if(time>=duration){if(loop){time%=duration;needsSync=true;sjSyncAudio()}else{time=duration;pause()}}}lastFrame=ms;render();sjAudioTick();if(playing)requestAnimationFrame(loopFrame)}
 function seek(to){time=clamp(to,0,duration);needsSync=true;sjSyncAudio();render()}
 function sceneStart(i){return starts()[clamp(i,0,project.scenes.length-1)]}
 function buildSceneList(){const parent=$('sceneList');parent.innerHTML='';project.scenes.forEach((sc,i)=>{const card=document.createElement('button');card.className='scene-card';card.type='button';card.dataset.index=i;const icon=i===4||i===5?'◉ ':'';card.innerHTML=`<span class="scene-index">${sc.id}</span><span class="scene-meta"><strong>${escapeHTML(sc.name)}</strong><small>${icon}${escapeHTML(sc.short)} · ${sc.duration.toFixed(1)}s</small></span>`;card.addEventListener('click',()=>{pause();seek(sceneStart(i));updateSceneUI(i,true);if(i===0||i===2)play()});parent.append(card)})}
@@ -675,7 +644,7 @@ function refreshProject(keepTime=true){duration=totalDuration();buildSceneList()
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
 function bindEditor(){['editTitle','editSubtitle','editEyebrow'].forEach(id=>{$(id).addEventListener('input',()=>{let idx=whichScene(time),key=id==='editTitle'?'title':id==='editSubtitle'?'subtitle':'eyebrow';project.scenes[idx][key]=$(id).value;saveProject();render()})});$('editDuration').addEventListener('input',()=>{pause();let idx=whichScene(time),sc=project.scenes[idx],oldStart=sceneStart(idx),local=time-oldStart;sc.duration=Number($('editDuration').value);refreshProject(false);seek(oldStart+Math.min(local,sc.duration));$('durationValue').textContent=sc.duration.toFixed(1)+'s'});$('typeScale').value=project.typeScale;$('typeScaleValue').textContent=project.typeScale+'%';$('typeScale').addEventListener('input',()=>{project.typeScale=Number($('typeScale').value);$('typeScaleValue').textContent=project.typeScale+'%';saveProject();render()});$('portalTime').value=project.portalTime;$('portalValue').textContent=project.portalTime.toFixed(1)+'s';$('portalTime').addEventListener('input',()=>{project.portalTime=Number($('portalTime').value);$('portalValue').textContent=project.portalTime.toFixed(1)+'s';saveProject();render()});$('planeCurve').value=project.planeCurve;$('planeValue').textContent=project.planeCurve+'%';$('planeCurve').addEventListener('input',()=>{project.planeCurve=Number($('planeCurve').value);$('planeValue').textContent=project.planeCurve+'%';saveProject();render()});document.querySelectorAll('#palettePicker button').forEach(btn=>{btn.addEventListener('click',()=>{project.accent=btn.dataset.color;updatePalette();saveProject();render()})});updatePalette();}
 function updatePalette(){document.querySelectorAll('#palettePicker button').forEach(btn=>btn.classList.toggle('selected',btn.dataset.color.toLowerCase()===project.accent.toLowerCase()));document.documentElement.style.setProperty('--accent',project.accent)}
-function bindPlayer(){$('playToggle').addEventListener('click',()=>playing?pause():play());$('stagePlayOverlay').parentElement.addEventListener('click',()=>playing?pause():play());$('goStart').addEventListener('click',()=>{pause();seek(0)});$('stepBack').addEventListener('click',()=>{pause();let i=whichScene(time),st=sceneStart(i);seek(time>st+.35?st:sceneStart(i-1))});$('stepForward').addEventListener('click',()=>{pause();seek(sceneStart(whichScene(time)+1))});$('scrub').addEventListener('input',()=>{pause();seek(Number($('scrub').value))});$('playbackSpeed').addEventListener('change',()=>{speed=Number($('playbackSpeed').value)});$('loopEnabled').addEventListener('change',()=>{loop=$('loopEnabled').checked});$('toggleGrid').addEventListener('click',()=>{$('guideLines').classList.toggle('show');$('toggleGrid').classList.toggle('active')});$('fullscreen').addEventListener('click',()=>{const el=$('playerStage');if(document.fullscreenElement){document.exitFullscreen()}else{el.requestFullscreen?.()}});document.addEventListener('keydown',e=>{if(sjExportState)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();playing?pause():play()}else if(e.code==='ArrowRight'){e.preventDefault();pause();seek(sceneStart(whichScene(time)+1))}else if(e.code==='ArrowLeft'){e.preventDefault();pause();seek(sceneStart(whichScene(time)-1))}})}
+function bindPlayer(){$('playToggle').addEventListener('click',()=>playing?pause():play());$('stagePlayOverlay').parentElement.addEventListener('click',()=>playing?pause():play());$('goStart').addEventListener('click',()=>{pause();seek(0)});$('stepBack').addEventListener('click',()=>{pause();let i=whichScene(time),st=sceneStart(i);seek(time>st+.35?st:sceneStart(i-1))});$('stepForward').addEventListener('click',()=>{pause();seek(sceneStart(whichScene(time)+1))});$('scrub').addEventListener('input',()=>{pause();seek(Number($('scrub').value))});$('playbackSpeed').addEventListener('change',()=>{speed=Number($('playbackSpeed').value)});$('loopEnabled').addEventListener('change',()=>{loop=$('loopEnabled').checked});$('toggleGrid').addEventListener('click',()=>{$('guideLines').classList.toggle('show');$('toggleGrid').classList.toggle('active')});$('fullscreen').addEventListener('click',()=>{const el=$('playerStage');if(document.fullscreenElement){document.exitFullscreen()}else{el.requestFullscreen?.()}});document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();playing?pause():play()}else if(e.code==='ArrowRight'){e.preventDefault();pause();seek(sceneStart(whichScene(time)+1))}else if(e.code==='ArrowLeft'){e.preventDefault();pause();seek(sceneStart(whichScene(time)-1))}})}
 function bindStorage(){$('saveJson').addEventListener('click',()=>{const content=JSON.stringify(project,null,2),blob=new Blob([content],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SOCIAL_JETLAG_motion_settings.json';a.click();URL.revokeObjectURL(url);toast('현재 설정을 JSON으로 저장했어요')});$('loadJson').addEventListener('click',()=>$('jsonFile').click());$('jsonFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{let p=JSON.parse(await file.text());if(!Array.isArray(p.scenes)||![10,11].includes(p.scenes.length))throw Error('올바른 Motion Studio 설정 파일이 아닙니다');project=normalizeProject(p);pause();refreshProject(false);$('typeScale').value=project.typeScale;$('typeScaleValue').textContent=project.typeScale+'%';$('portalTime').value=project.portalTime;$('portalValue').textContent=Number(project.portalTime).toFixed(1)+'s';$('planeCurve').value=project.planeCurve;$('planeValue').textContent=project.planeCurve+'%';updatePalette();toast('설정을 불러왔어요')}catch(err){toast('설정 파일을 읽지 못했어요')}});$('resetProject').addEventListener('click',()=>{if(!confirm('모든 텍스트와 시간 설정을 기본값으로 되돌릴까요?'))return;project=copy(DEFAULT_PROJECT);pause();refreshProject(false);$('typeScale').value=100;$('typeScaleValue').textContent='100%';$('portalTime').value=2.8;$('portalValue').textContent='2.8s';$('planeCurve').value=100;$('planeValue').textContent='100%';updatePalette();toast('기본 설정으로 되돌렸어요')})}
 
 // Scene 08: user-selected high-resolution footage, saved locally in IndexedDB.
@@ -779,250 +748,6 @@ async function loadUploadedSceneVideos(){
 }
 
 
-// High-resolution direct movie export. Canvas graphics are rendered as vector at 1.5x
-// resolution, and each real source <video> is composited beneath the animation canvas.
-let sjExportState=null;
-let sjExportMusicFile=null;
-function sjExportMessage(message,progress=null){
-  const status=$('exportStatus'),meter=$('exportProgress');
-  status.textContent=message;
-  if(progress!==null)meter.value=Math.round(Math.max(0,Math.min(100,progress)));
-}
-function sjExportDialog(open){
-  $('exportDialog').hidden=!open;
-}
-function sjExportVideoFrame(){
-  const ex=sjExportState;
-  if(!ex)return;
-  const c=ex.canvas,g=ex.ctx;
-  const factor=c.width/W;
-  g.setTransform(factor,0,0,factor,0,0);
-  g.fillStyle='#050507';g.fillRect(0,0,W,H);
-  const idx=whichScene(time);
-  function videoLayer(video,fit='contain',box={x:0,y:0,w:W,h:H},zoom=1,maskRadius=null){
-    if(video.readyState<2||!video.videoWidth||!video.videoHeight)return;
-    const vw=video.videoWidth,vh=video.videoHeight;
-    const scale=(fit==='cover'?Math.max(box.w/vw,box.h/vh):Math.min(box.w/vw,box.h/vh))*zoom;
-    const dw=vw*scale,dh=vh*scale;
-    g.save();
-    if(maskRadius!==null){
-      g.beginPath();g.arc(W/2,H/2,maskRadius,0,Math.PI*2);g.clip();
-    }else{
-      g.beginPath();g.rect(box.x,box.y,box.w,box.h);g.clip();
-    }
-    g.drawImage(video,box.x+(box.w-dw)/2,box.y+(box.h-dh)/2,dw,dh);
-    g.restore();
-  }
-  if(idx===4){
-    const local=time-sceneStart(4),sc=project.scenes[4];
-    const scene5p=local*(7.5/sc.duration);
-    const rad=easeInOut((scene5p-1.8)/project.portalTime);
-    const raw=globe.dataset.studioClip!=='true';
-    const radius=raw?Math.hypot(W,H)/Math.SQRT2*Math.max(.0001,rad*.79):null;
-    videoLayer(globe,'contain',undefined,raw?1.4:1,radius);
-  }else if(idx===5){
-    videoLayer(age,'contain',undefined,age.dataset.studioClip==='true'?1:1.4);
-  }else if(idx===6){
-    const studio=searchMovie.dataset.studioClip==='true';
-    videoLayer(searchMovie,studio?'contain':'cover',studio?undefined:{x:W*.154,y:-H*.006,w:W*.692,h:H*1.02});
-    if(!studio&&searchPoster.complete&&searchPoster.naturalWidth){
-      const opacity=Math.max(0,1-appear((time-sceneStart(6))*(5/project.scenes[6].duration),.1,.8));
-      g.save();g.globalAlpha=opacity;
-      const b={x:W*.154,y:-H*.006,w:W*.692,h:H*1.02};
-      const iw=searchPoster.naturalWidth,ih=searchPoster.naturalHeight;
-      const scale=Math.max(b.w/iw,b.h/ih);
-      g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip();
-      g.drawImage(searchPoster,b.x+(b.w-iw*scale)/2,b.y+(b.h-ih*scale)/2,iw*scale,ih*scale);
-      g.restore();
-    }
-  }
-  g.drawImage(canvas,0,0,W,H);
-}
-function sjExportRecorderMime(){
-  if(!window.MediaRecorder)return '';
-  const formats=[
-    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
-    'video/mp4;codecs="avc1,mp4a.40.2"',
-    'video/mp4',
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
-    'video/webm'
-  ];
-  return formats.find(t=>MediaRecorder.isTypeSupported(t))||'';
-}
-async function sjExportAudioBuffer(context){
-  let data;
-  if(sjExportMusicFile){
-    data=await sjExportMusicFile.arrayBuffer();
-  }else{
-    const response=await fetch(SJ_BGM_URL,{mode:'cors',cache:'force-cache'});
-    if(!response.ok)throw Error('음원 서버가 HTTP '+response.status+' 오류를 반환했어요.');
-    data=await response.arrayBuffer();
-  }
-  return context.decodeAudioData(data);
-}
-function sjRestoreAfterExport(ex){
-  if(sjExportState!==ex)return;
-  sjExportState=null;
-  ex.source&&(()=>{try{ex.source.stop()}catch{}})();
-  if(ex.audioContext)ex.audioContext.close().catch(()=>{});
-  if(ex.stream)ex.stream.getTracks().forEach(t=>t.stop());
-  canvas.width=ex.oldWidth;canvas.height=ex.oldHeight;
-  ctx.setTransform(1,0,0,1,0,0);
-  speed=ex.oldSpeed;loop=ex.oldLoop;sjAudioEnabled=ex.oldAudioEnabled;
-  $('playbackSpeed').value=String(speed);$('loopEnabled').checked=loop;sjUpdateAudioButton();
-  seek(Math.min(ex.oldTime,duration));
-  if(ex.wasPlaying)play();else pause();
-  $('exportMovie').disabled=false;
-}
-function sjStopMovieExport(cancelled=false){
-  const ex=sjExportState;
-  if(!ex||ex.finishing)return;
-  ex.finishing=true;ex.cancelled=cancelled;
-  if(ex.recorder&&ex.recorder.state!=='inactive'){
-    try{ex.recorder.stop()}catch{sjRestoreAfterExport(ex)}
-  }else sjRestoreAfterExport(ex);
-}
-async function sjStartMovieExport(){
-  if(sjExportState)return;
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
-    sjExportDialog(true);
-    sjExportMessage('이 브라우저에서는 직접 내보내기를 지원하지 않아요. Chrome 또는 Safari 최신 버전으로 열어주세요.');
-    return;
-  }
-  const mimeType=sjExportRecorderMime();
-  if(!mimeType){
-    sjExportDialog(true);
-    sjExportMessage('이 브라우저에서 MP4/WebM 인코더를 찾을 수 없어요. 최신 Chrome 또는 Safari를 사용해주세요.');
-    return;
-  }
-  sjExportDialog(true);
-  $('exportAudioHelp').hidden=true;
-  sjExportMessage('배경음악과 영상 인코더 준비 중…',0);
-  $('exportMovie').disabled=true;
-  let audioContext;
-  let audioFailure=false;
-  try{
-    audioContext=new (window.AudioContext||window.webkitAudioContext)();
-    // Resume now while the event still has a user activation.
-    await audioContext.resume();
-    let buffer;
-    try{buffer=await sjExportAudioBuffer(audioContext)}catch(error){audioFailure=true;throw error;}
-    const old={oldTime:time,wasPlaying:playing,oldSpeed:speed,oldLoop:loop,oldAudioEnabled:sjAudioEnabled,oldWidth:canvas.width,oldHeight:canvas.height};
-    pause();
-    sjAudioEnabled=false;
-    sjMusic.pause();
-    speed=1;loop=false;
-    const exportCanvas=document.createElement('canvas');
-    exportCanvas.width=1920;exportCanvas.height=1080;
-    const exportCtx=exportCanvas.getContext('2d',{alpha:false,desynchronized:false});
-    if(!exportCtx)throw Error('내보내기 캔버스를 만들 수 없어요.');
-    canvas.width=1920;canvas.height=1080;
-    ctx.setTransform(1.5,0,0,1.5,0,0);
-    const videoStream=exportCanvas.captureStream(60);
-    const dest=audioContext.createMediaStreamDestination();
-    const gain=audioContext.createGain();
-    const bgmSource=audioContext.createBufferSource();
-    bgmSource.buffer=buffer;bgmSource.loop=true;
-    bgmSource.connect(gain);gain.connect(dest);
-    const stream=new MediaStream([...videoStream.getVideoTracks(),...dest.stream.getAudioTracks()]);
-    const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:12000000,audioBitsPerSecond:192000});
-    const ex={...old,canvas:exportCanvas,ctx:exportCtx,stream,audioContext,source:bgmSource,recorder,chunks:[],cancelled:false,finishing:false,startedAt:0};
-    sjExportState=ex;
-    recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)ex.chunks.push(e.data)};
-    recorder.onerror=e=>{
-      console.error('Video export recording failed',e);
-      ex.cancelled=true;
-      sjExportMessage('인코딩 중 오류가 발생했어요. 다른 브라우저에서 시도해 주세요.');
-      sjStopMovieExport(true);
-    };
-    recorder.onstop=()=>{
-      try{
-        if(!ex.cancelled&&ex.chunks.length){
-          const kind=recorder.mimeType||mimeType;
-          const mp4=kind.includes('mp4');
-          const blob=new Blob(ex.chunks,{type:kind});
-          const u=URL.createObjectURL(blob);
-          const a=document.createElement('a');
-          a.href=u;
-          a.download='SOCIAL_JETLAG_1080p_BGM.'+(mp4?'mp4':'webm');
-          document.body.appendChild(a);a.click();a.remove();
-          setTimeout(()=>URL.revokeObjectURL(u),60000);
-          sjExportMessage('완료! '+(mp4?'MP4':'WebM')+' 파일이 다운로드되었어요. BGM과 모든 장면이 포함되어 있어요.',100);
-        }else if(!ex.cancelled){
-          sjExportMessage('영상 파일을 만들지 못했어요. 브라우저를 확인해 주세요.');
-        }else{
-          sjExportMessage('내보내기를 취소했어요.');
-        }
-      }finally{sjRestoreAfterExport(ex)}
-    };
-    seek(0);render(0);sjExportVideoFrame();
-    const startAt=audioContext.currentTime+.10;
-    gain.gain.setValueAtTime(0,startAt);
-    gain.gain.linearRampToValueAtTime(SJ_BGM_VOLUME,startAt+1.6);
-    gain.gain.setValueAtTime(SJ_BGM_VOLUME,startAt+Math.max(1.6,duration-2.2));
-    gain.gain.linearRampToValueAtTime(0,startAt+duration);
-    recorder.start(1000);
-    bgmSource.start(startAt);
-    sjExportMessage('영상 생성 중… 창을 닫거나 다른 탭으로 이동하지 마세요.',0);
-    // Unlike screen recording, this captures only the stage in a clean 1080p canvas.
-    play();
-  }catch(error){
-    console.warn('Direct export could not start',error);
-    if(sjExportState){
-      const ex=sjExportState;
-      ex.cancelled=true;
-      sjRestoreAfterExport(ex);
-    }else{
-      if(audioContext)audioContext.close().catch(()=>{});
-      $('exportMovie').disabled=false;
-    }
-    if(audioFailure&&!sjExportMusicFile){
-      $('exportAudioHelp').hidden=false;
-      sjExportMessage('무료 BGM 파일을 한 번 선택하면 음악까지 포함해서 내보낼 수 있어요.');
-    }else{
-      sjExportMessage('내보내기에 실패했어요: '+(error.message||String(error)));
-    }
-  }
-}
-function sjExportTick(){
-  const ex=sjExportState;
-  if(!ex||ex.finishing)return;
-  try{
-    sjExportVideoFrame();
-    if(!ex.startedAt)ex.startedAt=performance.now();
-    const percent=duration?Math.min(100,time/duration*100):0;
-    if(Math.floor(percent)!==ex.lastProgress){
-      ex.lastProgress=Math.floor(percent);
-      sjExportMessage('고화질 영상 생성 중… '+Math.floor(percent)+'%',percent);
-    }
-    if(time>=duration-.001) sjStopMovieExport();
-  }catch(error){
-    console.error('Export frame failed',error);
-    sjExportMessage('영상 프레임 생성 중 오류: '+(error.message||String(error)));
-    sjStopMovieExport(true);
-  }
-}
-function sjBindMovieExport(){
-  $('exportMovie').addEventListener('click',sjStartMovieExport);
-  $('exportCancel').addEventListener('click',()=>{
-    if(sjExportState)sjStopMovieExport(true);
-    else sjExportDialog(false);
-  });
-  $('exportMusicFile').addEventListener('change',event=>{
-    const file=event.target.files&&event.target.files[0];
-    if(!file)return;
-    sjExportMusicFile=file;
-    if(file.type.startsWith('audio/')||/\.mp3$|\.wav$|\.m4a$/i.test(file.name)){
-      sjMusic.pause();
-      sjMusic.src=URL.createObjectURL(file);
-      sjMusic.load();
-      sjExportMessage('선택한 BGM: '+file.name+' · 내보내기를 다시 시작해요.');
-      sjStartMovieExport();
-    }else{sjExportMusicFile=null;sjExportMessage('MP3 등 오디오 파일을 선택해 주세요.');}
-  });
-}
-
 function init(){
   // Frame 08: load the web-optimized MP4 made from the user-provided MOV.
   // Start with the bundled globe movie as a safe fallback, then switch to actual footage.
@@ -1039,7 +764,7 @@ function init(){
       if(!playing&&whichScene(time)===6)render();
     })
     .catch(error=>console.warn('Scene 08 using built-in video fallback:',error));
-  buildSceneList();buildTimeline();bindEditor();bindPlayer();sjBindAudio();bindStorage();bindScene8VideoPicker();sjBindMovieExport();seek(0);
+  buildSceneList();buildTimeline();bindEditor();bindPlayer();sjBindAudio();bindStorage();bindScene8VideoPicker();seek(0);
   restoreScene8Video().catch(error=>console.warn('No stored Scene 08 clip',error)).finally(()=>loadUploadedSceneVideos());updateSceneUI(0,true);['loadeddata','seeked'].forEach(evt=>{globe.addEventListener(evt,()=>{if(!playing&&whichScene(time)===4)render()});age.addEventListener(evt,()=>{if(!playing&&whichScene(time)===5)render()});searchMovie.addEventListener(evt,()=>{if(!playing&&whichScene(time)===6)render()})});window.SJ_STUDIO={get project(){return project},get time(){return time},seek,play,pause,render,scenes:DEFAULT_PROJECT.scenes};requestAnimationFrame(()=>play());}
 try { init(); document.documentElement.classList.add('motion-ready'); } catch (error) { console.error('Motion Studio startup error:', error); const notice=document.getElementById('startupNotice'); if(notice){notice.hidden=false; notice.textContent='미리보기를 불러오지 못했습니다. 새로고침하거나 오류 정보를 공유해 주세요.';} }
 </script>
