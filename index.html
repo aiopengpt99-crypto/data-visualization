@@ -61,7 +61,7 @@
           <img id="scene8Poster" src="./assets/scene08-poster.svg" alt="" aria-hidden="true" style="position:absolute;left:15.4%;top:-.6%;width:69.2%;height:102%;object-fit:cover;pointer-events:none;opacity:0;z-index:2">
           <canvas id="screen" width="1280" height="720" aria-label="SOCIAL JETLAG 모션그래픽 프리뷰"></canvas><div id="openingFallback" class="opening-fallback" aria-hidden="true"><div class="opening-wordmark">SOCIAL JETLAG</div><div class="opening-subtitle">reshape our natural rhythms</div></div>
           <div id="guideLines" class="guides" aria-hidden="true"><span class="g-v1"></span><span class="g-v2"></span><span class="g-h1"></span><span class="g-h2"></span></div>
-          <div class="preview-tag">LIVE PREVIEW · V23<span class="tag-dot"></span></div>
+          <div class="preview-tag">LIVE PREVIEW · V24<span class="tag-dot"></span></div>
           <div class="tap-to-play" id="stagePlayOverlay" aria-hidden="true">▶</div>
         </div>
         <div class="player-controls">
@@ -447,12 +447,23 @@ function draw5(l,d,s){
       alpha:textAlpha,align:'left',maxWidth:1050,shadow:true
     }));
   }
-  // Preserve the original age transitions and their position beneath the globe.
-  const idx=Math.min(2,Math.floor((l/Math.max(d,.01))*3));
-  const ages=['10대','20대','30대'],wp=appear(p,.6,.6);
-  rect(504,591,272,59,'#0D0E12',.9,5);
-  tx(ages[idx]+'   /   SLEEP TERRAIN',640,629,21,650,idx===0?C.lav:idx===1?C.pink:C.mint,{alpha:wp,align:'center'});
-  for(let i=0;i<3;i++)rect(508+i*89,661,70,3,i===idx?project.accent:'#404049',.9);
+  // Match the six successive age-focus transitions in the 16.42s After Effects video.
+  // Focus order: teens, 20s, 30s, 40s, 50s, 60+.
+  // These scene-local change points follow the actual cluster transitions in the clip.
+  const ageLabels=['10대','20대','30대','40대','50대','60대 이상'];
+  const ageStarts=[1.55,3.65,5.65,7.70,9.75,11.95];
+  const clipScale=16.416667/Math.max(.01,d);
+  const clipSecond=p*clipScale;
+  let ageIndex=0;
+  for(let i=1;i<ageStarts.length;i++){
+    if(clipSecond>=ageStarts[i])ageIndex=i;
+  }
+  const showAge=appear(clipSecond,ageStarts[0]-.10,.35);
+  if(showAge>.001){
+    rect(458,591,364,59,'#0D0E12',.9*showAge,5);
+    tx(ageLabels[ageIndex]+'   /   SLEEP TERRAIN',640,629,21,650,C.mint,{alpha:showAge,align:'center'});
+    for(let i=0;i<6;i++)rect(467+i*59,661,45,3,i===ageIndex?project.accent:'#404049',showAge);
+  }
 }
 
 function arc(x,y,r,start,angle,color,width,alpha=1){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,start,start+angle);ctx.stroke();ctx.restore()}
