@@ -189,16 +189,17 @@ function draw2(l,d,s){
   const p=l*(4/d);drawBg(3);
   // Draw moving aircraft first so the headline always sits on top.
   const h=project.planeCurve/100;
-  const p0=[65,612],p1=[330,500-190*(h-1)],p2=[620,110-180*(h-1)],p3=[1123,210];
-  const u=easeInOut((p-.40)/3.25);
-  const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
-  const angle=Math.atan2(dv[1],dv[0]);
-  // Only a tiny gradient exhaust is drawn in the plane's local coordinates.
-  // No flight-path geometry is drawn in scene 03.
-  const flightAlpha=Math.min(1,appear(p,.15,.4));
-  airplaneExhaust(xy[0],xy[1],angle,.9,flightAlpha*(1-smooth((p-3.35)/.5)));
-  aircraft(xy[0],xy[1],angle,.9,flightAlpha);
-  ellipse(p3[0],p3[1],18,project.accent,1.5,appear(p,3.45,.35));
+  // Fly all the way from beyond the left edge to beyond the right edge.
+  // Using an off-screen endpoint ensures neither the plane nor its exhaust stays visible.
+  const p0=[-165,612],p1=[280,500-190*(h-1)],p2=[845,110-180*(h-1)],p3=[1490,210];
+  const u=clamp((p-.18)/3.20);
+  if(p>=.18 && p<3.38){
+    const xy=cubic(p0,p1,p2,p3,u),dv=deriv(p0,p1,p2,p3,u);
+    const angle=Math.atan2(dv[1],dv[0]);
+    // Exhaust is attached to the moving aircraft; never draw a lingering route or endpoint dot.
+    airplaneExhaust(xy[0],xy[1],angle,.9,1);
+    aircraft(xy[0],xy[1],angle,.9,1);
+  }
   frameMarks(3);
   tx(s.eyebrow,640,114,13,550,C.muted,{alpha:appear(p,.2,.5),align:'center'});
   const lines=String(s.title||'').split('\n');
